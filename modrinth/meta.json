@@ -1,0 +1,22 @@
+{
+  "slug": "industrial-toolkit",
+  "title": "工业动力 · Industrial Toolkit",
+  "description": "为 MC 1.21.11 NeoForge 打造的工业科技模组：发电与多级输电、大型内燃机、自动采矿机与数字采矿机、精密制造台、三级玻璃物流管道与可见物品流动、化工加工链、C4 爆破、自动农机，内置中英双语玩法指导手册。",
+  "categories": [
+    "technology",
+    "equipment",
+    "storage"
+  ],
+  "additional_categories": [
+    "transportation",
+    "management",
+    "utility"
+  ],
+  "client_side": "required",
+  "server_side": "optional",
+  "license_id": "MIT",
+  "project_type": "mod",
+  "source_url": "https://github.com/karaokeusuaxnene-wq/industrial-toolkit",
+  "issues_url": "https://github.com/karaokeusuaxnene-wq/industrial-toolkit/issues",
+  "is_draft": true
+}

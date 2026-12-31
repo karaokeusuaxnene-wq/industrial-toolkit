@@ -6,3 +6,4 @@ tools/_ref/
 *.iml
 .DS_Store
 Thumbs.db
+modrinth/.token
