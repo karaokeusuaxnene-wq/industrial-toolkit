@@ -64,13 +64,18 @@ public class WirelessTransmitterBlockEntity extends BlockEntity {
         int totalReq = 0;
         List<WirelessReceiver> receivers = new ArrayList<>(be.receiverPositions.size());
         List<Integer> requests = new ArrayList<>(be.receiverPositions.size());
+        List<WirelessReceiver> all = new ArrayList<>(be.receiverPositions.size());
         for (BlockPos p : be.receiverPositions) {
             if (level.getBlockEntity(p) instanceof WirelessReceiver wr && !((BlockEntity) wr).isRemoved()) {
+                all.add(wr);
                 int req = wr.getWirelessRequest();
                 if (req > 0) {
                     receivers.add(wr);
                     requests.add(req);
                     totalReq += req;
+                } else {
+                    // 心跳：对方电满了暂时不要电，也要让它知道传能器还在（否则它 3 秒后会误判为无信号）
+                    wr.acceptWireless(0);
                 }
             }
         }
@@ -81,6 +86,8 @@ public class WirelessTransmitterBlockEntity extends BlockEntity {
         long desired = (long) Math.ceil(totalReq / eta);
         long out = Math.min(Math.min(desired, tier.power), storage.requestDischarge());
         if (out <= 0) {
+            // 传能器在线但下游一时拿不出电（比如蓄电器空了）：仍然心跳，让用电器报「缺电」而不是「无信号」
+            for (WirelessReceiver r : all) r.acceptWireless(0);
             return;
         }
         long taken = storage.discharge(out);

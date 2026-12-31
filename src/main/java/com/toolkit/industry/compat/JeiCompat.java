@@ -72,7 +72,7 @@ public final class JeiCompat implements IModPlugin {
             for (Item i : items) list.add(new ItemStack(i));
             list.add(new ItemStack(ModItems.BREAD_DOUGH.get()));
         } else {
-            Item[] items = {Items.WHEAT, Items.RAW_IRON, Items.RAW_COPPER, Items.RAW_GOLD, Items.COAL, Items.CHARCOAL, Items.STONE, Items.COBBLESTONE, Items.DEEPSLATE, Items.COBBLED_DEEPSLATE};
+            Item[] items = {Items.WHEAT, Items.RAW_IRON, Items.RAW_COPPER, Items.RAW_GOLD, ModItems.RAW_TUNGSTEN.get(), Items.COAL, Items.CHARCOAL, Items.STONE, Items.COBBLESTONE, Items.DEEPSLATE, Items.COBBLED_DEEPSLATE};
             for (Item i : items) list.add(new ItemStack(i));
         }
         return list;

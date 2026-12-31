@@ -36,6 +36,8 @@ public final class SelfTest {
     private static BlockPos tfAccPos;
     private static BlockPos pumpPos;
     private static BlockPos oilPos;
+    private static BlockPos crusherPos;
+    private static BlockPos plant2Pos;
     private static final StringBuilder details = new StringBuilder();
 
     private SelfTest() {
@@ -135,6 +137,27 @@ public final class SelfTest {
                 plant.setItem(0, new ItemStack(Items.CHARCOAL, 1));
                 plant.setItem(1, new ItemStack(Items.COAL, 2));
             }
+            // 无线链 + 小型粉碎机：带电蓄电器(500EU) 顶上传能器 → 8 格内粉碎机，煤炭→碳粉
+            BlockPos wAccPos = new BlockPos(x + 6, y, z + 4);
+            crusherPos = new BlockPos(x + 8, y, z + 4);
+            level.setBlock(wAccPos, ModBlocks.ENERGY_STORAGE.get().defaultBlockState(), 3);
+            if (level.getBlockEntity(wAccPos) instanceof AccumulatorBlockEntity wacc) {
+                wacc.energy = 500;
+            }
+            level.setBlock(wAccPos.above(), ModBlocks.BASIC_WIRELESS_TRANSMITTER.get().defaultBlockState(), 3);
+            level.setBlock(crusherPos, ModBlocks.SMALL_CRUSHER.get().defaultBlockState(), 3);
+            if (level.getBlockEntity(crusherPos) instanceof com.toolkit.industry.block.ApplianceBlockEntity cr) {
+                cr.setItem(0, new ItemStack(Items.COAL, 1));
+            }
+            // 化工厂2：硫磺粉 + 硝石粉 + 木炭 → 化学火药 ×3
+            plant2Pos = new BlockPos(x + 10, y, z + 4);
+            level.setBlock(plant2Pos, ModBlocks.CHEMICAL_PLANT.get().defaultBlockState(), 3);
+            level.setBlock(plant2Pos.above(), ModBlocks.CREATIVE_ENERGY.get().defaultBlockState(), 3);
+            if (level.getBlockEntity(plant2Pos) instanceof ChemicalPlantBlockEntity p2) {
+                p2.setItem(0, new ItemStack(ModItems.SULFUR_DUST.get(), 1));
+                p2.setItem(1, new ItemStack(ModItems.NITRATE_DUST.get(), 1));
+                p2.setItem(2, new ItemStack(Items.CHARCOAL, 1));
+            }
             started = true;
             LOG.info("[IndustrySelfTest] setup done");
         } catch (Throwable t) {
@@ -193,6 +216,21 @@ public final class SelfTest {
                         "pump=" + pump.fluid.getAmount() + "mB oilGone=" + level.getBlockState(oilPos).isAir());
             } else {
                 check(false, "pump-missing");
+            }
+            if (level.getBlockEntity(crusherPos) instanceof com.toolkit.industry.block.ApplianceBlockEntity cr) {
+                int carbon = 0;
+                for (int i = 0; i < 2; i++) {
+                    if (cr.getItem(i).is(ModItems.CARBON_DUST.get())) carbon += cr.getItem(i).getCount();
+                }
+                check(carbon == 1 && cr.getItem(0).isEmpty(), "crusher carbon=" + carbon + " status=" + cr.status + " energy=" + cr.energy);
+            } else {
+                check(false, "crusher-missing");
+            }
+            if (level.getBlockEntity(plant2Pos) instanceof ChemicalPlantBlockEntity p2) {
+                ItemStack gun = p2.getItem(ChemicalPlantBlockEntity.SLOT_OUT);
+                check(gun.is(ModItems.CHEMICAL_GUNPOWDER.get()) && gun.getCount() == 3, "sulfur gunpowder=" + gun.getCount() + " " + gun.getItem());
+            } else {
+                check(false, "plant2-missing");
             }
             if (level.getBlockEntity(minerPos) instanceof MiningMachineBlockEntity mm) {
                 check(mm.blocksMined == 8, "mined=" + mm.blocksMined);

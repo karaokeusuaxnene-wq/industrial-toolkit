@@ -77,6 +77,8 @@ public class ChemicalPlantBlockEntity extends BlockEntity implements Container, 
             list.add(new ChemRecipe("purify_copper", new ItemStack[]{new ItemStack(ModItems.LOW_PURITY_COPPER_ORE.get(), 2)}, FluidStack.EMPTY, new ItemStack(Items.RAW_COPPER, 1), FluidStack.EMPTY, 80, 800));
             list.add(new ChemRecipe("purify_gold", new ItemStack[]{new ItemStack(ModItems.LOW_PURITY_GOLD_ORE.get(), 2)}, FluidStack.EMPTY, new ItemStack(Items.RAW_GOLD, 1), FluidStack.EMPTY, 80, 800));
             list.add(new ChemRecipe("steel", new ItemStack[]{new ItemStack(Items.IRON_INGOT, 1), new ItemStack(ModItems.CARBON_DUST.get(), 1)}, FluidStack.EMPTY, new ItemStack(ModItems.STEEL_INGOT.get(), 1), FluidStack.EMPTY, 120, 1200));
+            list.add(new ChemRecipe("gunpowder_sulfur", new ItemStack[]{new ItemStack(ModItems.SULFUR_DUST.get(), 1), new ItemStack(ModItems.NITRATE_DUST.get(), 1), new ItemStack(Items.CHARCOAL, 1)}, FluidStack.EMPTY, new ItemStack(ModItems.CHEMICAL_GUNPOWDER.get(), 3), FluidStack.EMPTY, 100, 600));
+            list.add(new ChemRecipe("tungsten_steel", new ItemStack[]{new ItemStack(ModItems.STEEL_INGOT.get(), 1), new ItemStack(ModItems.TUNGSTEN_INGOT.get(), 1), new ItemStack(ModItems.CARBON_DUST.get(), 1)}, FluidStack.EMPTY, new ItemStack(ModItems.TUNGSTEN_STEEL_INGOT.get(), 2), FluidStack.EMPTY, 120, 1200));
             RECIPES = list;
         }
         return RECIPES;

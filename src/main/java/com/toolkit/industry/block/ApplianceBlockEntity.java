@@ -84,6 +84,7 @@ public class ApplianceBlockEntity extends BlockEntity implements Container, Menu
             if (it == Items.RAW_IRON) return new ItemStack(ModItems.IRON_DUST.get(), 2);
             if (it == Items.RAW_COPPER) return new ItemStack(ModItems.COPPER_DUST.get(), 2);
             if (it == Items.RAW_GOLD) return new ItemStack(ModItems.GOLD_DUST.get(), 2);
+            if (it == ModItems.RAW_TUNGSTEN.get()) return new ItemStack(ModItems.TUNGSTEN_DUST.get(), 2);
             if (it == Items.COAL || it == Items.CHARCOAL) return new ItemStack(ModItems.CARBON_DUST.get(), 1);
             if (it == Items.STONE || it == Items.COBBLESTONE) return new ItemStack(ModItems.SLAG.get(), 1);
             if (it == Items.DEEPSLATE || it == Items.COBBLED_DEEPSLATE) return new ItemStack(ModItems.SLAG.get(), 2);
@@ -96,6 +97,7 @@ public class ApplianceBlockEntity extends BlockEntity implements Container, Menu
             return;
         }
         ApplianceKind kind = be.kind();
+        boolean hasSignal = level.getGameTime() - be.lastWirelessTick <= SIGNAL_TIMEOUT;
         ItemStack in = be.items.get(SLOT_IN);
         ItemStack result = recipeResult(kind, in);
         if (result.isEmpty()) {
@@ -103,7 +105,7 @@ public class ApplianceBlockEntity extends BlockEntity implements Container, Menu
                 be.progress = 0;
                 be.setChanged();
             }
-            be.status = STATUS_IDLE;
+            be.status = hasSignal ? STATUS_IDLE : STATUS_NO_SIGNAL;
             return;
         }
         ItemStack out = be.items.get(SLOT_OUT);
@@ -112,12 +114,10 @@ public class ApplianceBlockEntity extends BlockEntity implements Container, Menu
             be.status = STATUS_OUTPUT_FULL;
             return;
         }
-        if (level.getGameTime() - be.lastWirelessTick > SIGNAL_TIMEOUT) {
-            be.status = STATUS_NO_SIGNAL;
-            return;
-        }
+        // 缓冲里有电就先干活（电是之前无线充进来的，先用完再说）；
+        // 只有电不够时才区分「无线没信号」和「有信号但电不够」。
         if (be.energy < kind.power) {
-            be.status = STATUS_NO_POWER;
+            be.status = hasSignal ? STATUS_NO_POWER : STATUS_NO_SIGNAL;
             return;
         }
         be.energy -= kind.power;
