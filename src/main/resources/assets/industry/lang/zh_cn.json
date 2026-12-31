@@ -199,7 +199,7 @@
   "block.industry.digital_mining_port": "数字采矿机能量接口",
   "block.industry.digital_mining_panel": "数字采矿机发光面板",
   "block.industry.digital_mining_frame": "数字采矿机机壳",
-  "block.industry.precision_fab_controller": "精密制造台（核心）",
+  "block.industry.precision_fab_controller": "精密制造台",
   "block.industry.precision_fab_signal": "精密制造台信号灯塔",
   "block.industry.precision_fab_brand": "精密制造台铭牌",
   "block.industry.precision_fab_window": "精密制造台晶圆装载窗",
@@ -215,5 +215,6 @@
   "gui.industry.status.structure": "结构不完整",
   "gui.industry.digital.filter": "筛选",
   "gui.industry.precision.status": "状态：%s",
-  "jei.industry.precision_fab": "精密制造台"
+  "jei.industry.precision_fab": "精密制造台",
+  "message.industry.no_space": "空间不足，无法放置（需要把整台机器放下）"
 }

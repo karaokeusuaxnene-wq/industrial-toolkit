@@ -236,3 +236,14 @@ Minecraft 1.21.11（NeoForge 21.11.48）科技模组（modid `industry`）：能
 - **工具拓展 (toolexpansion) 补配方**：`tools/add_toolexpansion_recipes.py` 往 `mods/toolexpansion-1.0.0.jar` 写入 77 条无序配方（原 jar 备份为 `toolexpansion-1.0.0.jar.orig`）：某一档的复合工具 = 该档对应原版单工具拼合，例如
   `木镐斧 = 木镐 + 木斧`、`铜镐尖斧 = 铜镐 + 铜斧 + 铜锄`、`下界合金镐斧铲锄 = 下界合金镐 + 斧 + 铲 + 锄`（档位：wood→木、stone→石、copper→铜、iron→铁、gold→金、diamond→钻石、netherite→下界合金）。
 - 更多装备 (moreequipment) 的黑曜石/强化黑曜石四件套与强化黑曜石锭原本就有 9 条配方，未改动。
+
+
+---
+
+## 七、22:24 修订：单个物品 → 摆出来是一整台大机器，挖掉任意一块掉回 1 个机器物品
+
+- 物品仍是单个：创造标签里的 **精密制造台**（`precision_fab_controller`）与 **数字采矿机**（`digital_mining_machine`）。
+- 右键地面放置：`item/MachinePlacerItem` 一次**生成整台多方块**（精密制造台 24 格 / 数字采矿机 27 格），消耗 1 个物品；位置按「基底正面那一排」为锚点、机器正面朝玩家；周围需要是空气/可替换方块，否则动作栏提示「空间不足」且不消耗。
+- 结构件（precision_fab_signal/brand/window/panel/service/port/base、digital_mining_port/panel/frame）**重新注册**：没有物品、不在创造栏、没有配方、没有战利品表（`noLootTable()`），只作为整机的一部分存在；模型/方块状态由 `tools/gen_struct_blocks.py` 生成。
+- 挖掘：`playerWillDestroy` 挂在核心与每种结构件上 —— 挖掉**任意一格**（核心或外壳）→ 由 `block/MachineStructures` 校验整机后把整台结构一并清除，并在被挖的位置掉出 **1 个对应的机器物品**（创造模式不掉；机器内物品照常掉出）。
+- 数字采矿机不再会挖自己的结构件（扫描时跳过 4 种数字采矿机方块）。能量改为机器自身任意面接入（EnergyEndpoint），单方块即可。

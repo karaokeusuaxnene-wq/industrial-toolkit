@@ -6,6 +6,7 @@ import java.util.function.Function;
 import java.util.function.UnaryOperator;
 
 import com.toolkit.industry.item.DrillItem;
+import com.toolkit.industry.item.MachinePlacerItem;
 import com.toolkit.industry.item.MultimeterItem;
 import com.toolkit.industry.item.RemoteDetonatorItem;
 import com.toolkit.industry.item.WrenchItem;
@@ -124,8 +125,10 @@ public final class ModItems {
     public static final DeferredItem<Item> PROCESSOR = reg("processor", Item::new, p -> p);
 
     // ---------------- v1.2 数字采矿机 / 精密制造台 方块物品（单物品，放置即整机） ----------------
-    public static final DeferredItem<BlockItem> DIGITAL_MINING_MACHINE = block(ModBlocks.DIGITAL_MINING_MACHINE);
-    public static final DeferredItem<BlockItem> PRECISION_FAB_CONTROLLER = block(ModBlocks.PRECISION_FAB_CONTROLLER);
+    public static final DeferredItem<MachinePlacerItem> DIGITAL_MINING_MACHINE = reg("digital_mining_machine",
+            props -> new MachinePlacerItem(ModBlocks.DIGITAL_MINING_MACHINE.get(), MachinePlacerItem.Kind.DIGITAL_MINER, props), p -> p.stacksTo(1));
+    public static final DeferredItem<MachinePlacerItem> PRECISION_FAB_CONTROLLER = reg("precision_fab_controller",
+            props -> new MachinePlacerItem(ModBlocks.PRECISION_FAB_CONTROLLER.get(), MachinePlacerItem.Kind.PRECISION_FAB, props), p -> p.stacksTo(1));
 
     private ModItems() {
     }

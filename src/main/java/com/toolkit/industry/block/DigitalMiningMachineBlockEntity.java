@@ -180,7 +180,8 @@ public class DigitalMiningMachineBlockEntity extends BlockEntity implements Cont
     private static boolean minable(Level level, BlockPos p, BlockState st, DrillItem.Tier drill) {
         if (st.isAir() || st.liquid() || st.hasBlockEntity()) return false;
         Block b = st.getBlock();
-        if (b instanceof DigitalMiningMachineBlock) {
+        if (b instanceof DigitalMiningMachineBlock || b instanceof DigitalMiningFrameBlock
+                || b instanceof DigitalMiningPanelBlock || b instanceof DigitalMiningPortBlock) {
             return false;
         }
         float h = st.getDestroySpeed(level, p);

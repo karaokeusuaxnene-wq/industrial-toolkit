@@ -173,6 +173,9 @@ for b in BLOCKS_ALL:
     })
 
 # ---------------- 矿石战利品表（时运加成 / 精准采集掉方块） ----------------
+STRUCT_BLOCKS = ["precision_fab_signal", "precision_fab_brand", "precision_fab_window", "precision_fab_panel",
+                 "precision_fab_service", "precision_fab_port", "precision_fab_base",
+                 "digital_mining_port", "digital_mining_panel", "digital_mining_frame"]
 ORE_DROPS = {"sulfur_ore": "sulfur_dust", "nitrate_ore": "nitrate_dust", "tungsten_ore": "raw_tungsten"}
 for ore, drop in ORE_DROPS.items():
     wjson(os.path.join(DATA, NS, "loot_table", "blocks", ore + ".json"), {
@@ -207,10 +210,10 @@ for ore, drop in ORE_DROPS.items():
     })
 
 # ---------------- 标签 ----------------
-wjson(os.path.join(DATA, "minecraft", "tags", "block", "mineable", "pickaxe.json"), {"replace": False, "values": [NS + ":" + b for b in BLOCKS_ALL + ORES]})
+wjson(os.path.join(DATA, "minecraft", "tags", "block", "mineable", "pickaxe.json"), {"replace": False, "values": [NS + ":" + b for b in BLOCKS_ALL + ORES + STRUCT_BLOCKS]})
 wjson(os.path.join(DATA, "minecraft", "tags", "block", "needs_stone_tool.json"), {
     "replace": False,
-    "values": [NS + ":" + b for b in BLOCKS_ALL if b not in ("chemical_bomb", "c4_bomb", "creative_energy", "copper_wire", "gold_wire", "low_resistance_wire", "superconductor_wire")] + [NS + ":sulfur_ore", NS + ":nitrate_ore"],
+    "values": [NS + ":" + b for b in BLOCKS_ALL if b not in ("chemical_bomb", "c4_bomb", "creative_energy", "copper_wire", "gold_wire", "low_resistance_wire", "superconductor_wire")] + [NS + ":sulfur_ore", NS + ":nitrate_ore"] + [NS + ":" + b for b in STRUCT_BLOCKS],
 })
 wjson(os.path.join(DATA, "minecraft", "tags", "block", "needs_diamond_tool.json"), {"replace": False, "values": [NS + ":tungsten_ore"]})
 
@@ -368,7 +371,7 @@ EXTRA = {
     'block.industry.digital_mining_port': ('数字采矿机能量接口', 'Digital Mining Port'),
     'block.industry.digital_mining_panel': ('数字采矿机发光面板', 'Digital Mining Panel'),
     'block.industry.digital_mining_frame': ('数字采矿机机壳', 'Digital Mining Frame'),
-    'block.industry.precision_fab_controller': ('精密制造台（核心）', 'Precision Fab Controller'),
+    'block.industry.precision_fab_controller': ('精密制造台', 'Precision Fab'),
     'block.industry.precision_fab_signal': ('精密制造台信号灯塔', 'Precision Fab Signal Tower'),
     'block.industry.precision_fab_brand': ('精密制造台铭牌', 'Precision Fab Nameplate'),
     'block.industry.precision_fab_window': ('精密制造台晶圆装载窗', 'Precision Fab Wafer Window'),
@@ -385,6 +388,7 @@ EXTRA = {
     'gui.industry.digital.filter': ('筛选', 'Filter'),
     'gui.industry.precision.status': ('状态：%s', 'Status: %s'),
     'jei.industry.precision_fab': ('精密制造台', 'Precision Fab'),
+    'message.industry.no_space': ('空间不足，无法放置（需要把整台机器放下）', 'Not enough space to place the machine'),
 }
 for fn, idx in (("zh_cn.json", 0), ("en_us.json", 1)):
     p = os.path.join(ASSETS, "lang", fn)

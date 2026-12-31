@@ -5,6 +5,7 @@ import com.toolkit.industry.ModBlockEntities;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -48,6 +49,14 @@ public class PrecisionFabControllerBlock extends HorizontalDirectionalBlock impl
             sp.openMenu(be);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (!level.isClientSide() && level instanceof ServerLevel sl) {
+            MachineStructures.dismantleFab(sl, pos, pos, !player.isCreative());
+        }
+        return super.playerWillDestroy(level, pos, state, player);
     }
 
     @Override

@@ -7,8 +7,12 @@ import com.toolkit.industry.block.ApplianceKind;
 import com.toolkit.industry.block.BombBlock;
 import com.toolkit.industry.block.ChemicalPlantBlock;
 import com.toolkit.industry.block.CreativeEnergyBlock;
+import com.toolkit.industry.block.DigitalMiningFrameBlock;
 import com.toolkit.industry.block.DigitalMiningMachineBlock;
+import com.toolkit.industry.block.DigitalMiningPanelBlock;
+import com.toolkit.industry.block.DigitalMiningPortBlock;
 import com.toolkit.industry.block.ElectricLampBlock;
+import com.toolkit.industry.block.FacingBlock;
 import com.toolkit.industry.block.PrecisionFabControllerBlock;
 import com.toolkit.industry.block.FarmCoreBlock;
 import com.toolkit.industry.block.FarmFrameBlock;
@@ -116,11 +120,30 @@ public final class ModBlocks {
     public static final DeferredBlock<AutoBreweryBlock> AUTO_BREWERY = BLOCKS.registerBlock("auto_brewery",
             AutoBreweryBlock::new, props -> machine(props.requiresCorrectToolForDrops()).noOcclusion());
 
-    // ---------------- v1.2 数字采矿机 + v1.3 精密制造台（单方块机器物品） ----------------
+    // ---------------- v1.2 数字采矿机 + v1.3 精密制造台（单个物品 → 放置生成整台多方块） ----------------
     public static final DeferredBlock<DigitalMiningMachineBlock> DIGITAL_MINING_MACHINE = BLOCKS.registerBlock("digital_mining_machine",
-            DigitalMiningMachineBlock::new, props -> machine(props.requiresCorrectToolForDrops()));
+            DigitalMiningMachineBlock::new, props -> machine(props.requiresCorrectToolForDrops()).noLootTable());
     public static final DeferredBlock<PrecisionFabControllerBlock> PRECISION_FAB_CONTROLLER = BLOCKS.registerBlock("precision_fab_controller",
-            PrecisionFabControllerBlock::new, props -> machine(props.requiresCorrectToolForDrops()));
+            PrecisionFabControllerBlock::new, props -> machine(props.requiresCorrectToolForDrops()).noLootTable());
+
+    // 结构件（只作为整机的一部分存在，没有物品、没有配方、不掉落）
+    public static final DeferredBlock<FacingBlock> PRECISION_FAB_SIGNAL = facingBlock("precision_fab_signal");
+    public static final DeferredBlock<FacingBlock> PRECISION_FAB_BRAND = facingBlock("precision_fab_brand");
+    public static final DeferredBlock<FacingBlock> PRECISION_FAB_WINDOW = facingBlock("precision_fab_window");
+    public static final DeferredBlock<FacingBlock> PRECISION_FAB_PANEL = facingBlock("precision_fab_panel");
+    public static final DeferredBlock<FacingBlock> PRECISION_FAB_SERVICE = facingBlock("precision_fab_service");
+    public static final DeferredBlock<FacingBlock> PRECISION_FAB_PORT = facingBlock("precision_fab_port");
+    public static final DeferredBlock<FacingBlock> PRECISION_FAB_BASE = facingBlock("precision_fab_base");
+    public static final DeferredBlock<DigitalMiningPortBlock> DIGITAL_MINING_PORT = BLOCKS.registerBlock("digital_mining_port",
+            DigitalMiningPortBlock::new, props -> machine(props.requiresCorrectToolForDrops()).noLootTable());
+    public static final DeferredBlock<DigitalMiningPanelBlock> DIGITAL_MINING_PANEL = BLOCKS.registerBlock("digital_mining_panel",
+            DigitalMiningPanelBlock::new, props -> machine(props.requiresCorrectToolForDrops()).noLootTable());
+    public static final DeferredBlock<DigitalMiningFrameBlock> DIGITAL_MINING_FRAME = BLOCKS.registerBlock("digital_mining_frame",
+            DigitalMiningFrameBlock::new, props -> machine(props.requiresCorrectToolForDrops()).noLootTable());
+
+    private static DeferredBlock<FacingBlock> facingBlock(String name) {
+        return BLOCKS.registerBlock(name, FacingBlock::new, props -> machine(props.requiresCorrectToolForDrops()).noLootTable());
+    }
 
     private static DeferredBlock<TransformerBlock> transformer(String name, TransformerTier tier) {
         return BLOCKS.registerBlock(name, props -> new TransformerBlock(tier, props), props -> machine(props.requiresCorrectToolForDrops()));

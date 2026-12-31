@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "industry:block/precision_fab_base"
+    },
+    "facing=south": {
+      "model": "industry:block/precision_fab_base",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "industry:block/precision_fab_base",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "industry:block/precision_fab_base",
+      "y": 270
+    }
+  }
+}

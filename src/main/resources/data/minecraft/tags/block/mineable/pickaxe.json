@@ -39,6 +39,16 @@
     "industry:precision_fab_controller",
     "industry:sulfur_ore",
     "industry:nitrate_ore",
-    "industry:tungsten_ore"
+    "industry:tungsten_ore",
+    "industry:precision_fab_signal",
+    "industry:precision_fab_brand",
+    "industry:precision_fab_window",
+    "industry:precision_fab_panel",
+    "industry:precision_fab_service",
+    "industry:precision_fab_port",
+    "industry:precision_fab_base",
+    "industry:digital_mining_port",
+    "industry:digital_mining_panel",
+    "industry:digital_mining_frame"
   ]
 }

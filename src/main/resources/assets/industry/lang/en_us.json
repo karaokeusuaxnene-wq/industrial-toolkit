@@ -199,7 +199,7 @@
   "block.industry.digital_mining_port": "Digital Mining Port",
   "block.industry.digital_mining_panel": "Digital Mining Panel",
   "block.industry.digital_mining_frame": "Digital Mining Frame",
-  "block.industry.precision_fab_controller": "Precision Fab Controller",
+  "block.industry.precision_fab_controller": "Precision Fab",
   "block.industry.precision_fab_signal": "Precision Fab Signal Tower",
   "block.industry.precision_fab_brand": "Precision Fab Nameplate",
   "block.industry.precision_fab_window": "Precision Fab Wafer Window",
@@ -215,5 +215,6 @@
   "gui.industry.status.structure": "Incomplete structure",
   "gui.industry.digital.filter": "Filter",
   "gui.industry.precision.status": "Status: %s",
-  "jei.industry.precision_fab": "Precision Fab"
+  "jei.industry.precision_fab": "Precision Fab",
+  "message.industry.no_space": "Not enough space to place the machine"
 }
