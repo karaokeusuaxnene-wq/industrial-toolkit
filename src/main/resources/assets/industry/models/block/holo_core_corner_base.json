@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "top": "industry:block/holo_core_casing_top",
+    "bottom": "industry:block/holo_core_casing_top",
+    "side": "industry:block/holo_core_corner_base_side",
+    "front": "industry:block/holo_core_corner_base_front"
+  }
+}

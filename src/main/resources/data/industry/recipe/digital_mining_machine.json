@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "industry:processor",
+    "industry:mining_machine"
+  ],
+  "result": {
+    "count": 1,
+    "id": "industry:digital_mining_machine"
+  }
+}

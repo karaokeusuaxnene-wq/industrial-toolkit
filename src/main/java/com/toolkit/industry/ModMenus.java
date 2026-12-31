@@ -4,6 +4,7 @@ import com.toolkit.industry.brewery.AutoBreweryMenu;
 import com.toolkit.industry.menu.AccumulatorMenu;
 import com.toolkit.industry.menu.ApplianceMenu;
 import com.toolkit.industry.menu.ChemicalPlantMenu;
+import com.toolkit.industry.menu.DigitalMiningMachineMenu;
 import com.toolkit.industry.menu.FarmMachineMenu;
 import com.toolkit.industry.menu.FluidTankMenu;
 import com.toolkit.industry.menu.FuelGeneratorMenu;
@@ -11,6 +12,7 @@ import com.toolkit.industry.menu.FuelInletMenu;
 import com.toolkit.industry.menu.LargeEngineMenu;
 import com.toolkit.industry.menu.MiningMachineMenu;
 import com.toolkit.industry.menu.PipeFilterMenu;
+import com.toolkit.industry.menu.PrecisionFabMenu;
 import com.toolkit.industry.menu.PumpMenu;
 import com.toolkit.industry.menu.SmallCombustionEngineMenu;
 
@@ -52,6 +54,11 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<AutoBreweryMenu>> AUTO_BREWERY =
             MENUS.register("auto_brewery", () -> new MenuType<>(AutoBreweryMenu::new, FeatureFlags.VANILLA_SET));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<PrecisionFabMenu>> PRECISION_FAB =
+            MENUS.register("precision_fab", () -> new MenuType<>(PrecisionFabMenu::new, FeatureFlags.VANILLA_SET));
+    public static final DeferredHolder<MenuType<?>, MenuType<DigitalMiningMachineMenu>> DIGITAL_MINING_MACHINE =
+            MENUS.register("digital_mining_machine", () -> new MenuType<>(DigitalMiningMachineMenu::new, FeatureFlags.VANILLA_SET));
 
     private ModMenus() {
     }

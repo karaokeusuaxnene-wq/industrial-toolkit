@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "industry:block/digital_mining_machine"
+    },
+    "facing=south": {
+      "model": "industry:block/digital_mining_machine",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "industry:block/digital_mining_machine",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "industry:block/digital_mining_machine",
+      "y": 270
+    }
+  }
+}

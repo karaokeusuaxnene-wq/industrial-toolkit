@@ -124,6 +124,29 @@ shaped("fuel_generator", ["ICI", "CFC", "IRI"], {"I": MC + "iron_ingot", "C": MC
 shapeless("farm_core", [MC + "iron_ingot", MC + "iron_ingot", MC + "iron_ingot", MC + "iron_ingot", MC + "copper_ingot", MC + "copper_ingot", MC + "piston", MC + "piston", MC + "redstone"], "farm_core")
 shapeless("farm_frame", [MC + "iron_ingot", MC + "iron_ingot", MC + "glass", MC + "glass"], "farm_frame")
 
+# ---- v1.2 / v1.3 配方：高纯硅 → 电子元件 → 处理器；数字采矿机；精密制造台外壳 ----
+# 玻璃烧高纯硅（熔炉 200t / 高炉 100t）
+smelt("high_purity_silicon", MC + "glass", NS + ":high_purity_silicon", 0.2)
+wjson(os.path.join(DATA, NS, "recipe", "high_purity_silicon_from_blasting.json"), {
+    "type": "minecraft:blasting", "category": "misc", "cookingtime": 100, "experience": 0.2,
+    "ingredient": MC + "glass", "result": {"id": NS + ":high_purity_silicon"},
+})
+shapeless("electronic_component", [NS + ":high_purity_silicon", MC + "iron_ingot"], "electronic_component")
+# 数字采矿机（核心 = 处理器 + 采矿机；机壳 / 接口 / 面板）
+shapeless("digital_mining_machine", [NS + ":processor", NS + ":mining_machine"], "digital_mining_machine")
+shapeless("digital_mining_frame", [MC + "iron_ingot", MC + "iron_ingot", MC + "glass"], "digital_mining_frame", 4)
+shapeless("digital_mining_panel", [MC + "glass", MC + "glass", MC + "copper_ingot", MC + "redstone"], "digital_mining_panel", 4)
+shaped("digital_mining_port", ["GCG", "CRC", "GCG"], {"G": MC + "gold_ingot", "C": MC + "copper_ingot", "R": MC + "redstone_block"}, "digital_mining_port")
+# 精密制造台（核心 + 信号灯塔 + 铭牌 + 装载窗 + 门板 ×4 + 检修板 ×8 + 能源接口 + 底座 ×7）
+shaped("precision_fab_controller", ["ICI", "GRG", "ICI"], {"I": MC + "iron_ingot", "C": NS + ":electronic_component", "G": MC + "glass", "R": MC + "redstone_block"}, "precision_fab_controller")
+shapeless("precision_fab_signal", [MC + "iron_ingot", MC + "glass", MC + "redstone", MC + "redstone"], "precision_fab_signal")
+shapeless("precision_fab_brand", [MC + "iron_ingot", MC + "copper_ingot", MC + "glass"], "precision_fab_brand")
+shapeless("precision_fab_window", [MC + "glass", MC + "glass", MC + "iron_ingot", NS + ":electronic_component"], "precision_fab_window")
+shapeless("precision_fab_panel", [MC + "iron_ingot", MC + "glass"], "precision_fab_panel", 2)
+shapeless("precision_fab_service", [MC + "iron_ingot", MC + "iron_ingot", MC + "iron_ingot", MC + "glass"], "precision_fab_service", 4)
+shaped("precision_fab_port", ["ICI", "CRC", "ICI"], {"I": MC + "iron_ingot", "C": MC + "copper_ingot", "R": MC + "redstone_block"}, "precision_fab_port")
+shapeless("precision_fab_base", [MC + "iron_ingot", MC + "stone", MC + "stone"], "precision_fab_base", 2)
+
 # 熔炉
 smelt("iron_ingot", "iron_dust", MC + "iron_ingot", 0.1)
 smelt("copper_ingot", "copper_dust", MC + "copper_ingot", 0.1)
@@ -143,6 +166,10 @@ BLOCKS_ALL = [
     "electric_lamp", "chemical_bomb", "c4_bomb", "creative_energy",
     # v1.1
     "transformer", "hv_transformer", "ehv_transformer", "pump", "fuel_generator", "farm_core", "farm_frame",
+    # v1.2 数字采矿机 + v1.3 精密制造台
+    "digital_mining_machine", "digital_mining_port", "digital_mining_panel", "digital_mining_frame",
+    "precision_fab_controller", "precision_fab_signal", "precision_fab_brand", "precision_fab_window",
+    "precision_fab_panel", "precision_fab_service", "precision_fab_port", "precision_fab_base",
 ]
 ORES = ["sulfur_ore", "nitrate_ore", "tungsten_ore"]
 for b in BLOCKS_ALL:
@@ -348,6 +375,28 @@ EXTRA = {
     'gui.industry.brewery.step_line': ('%s · 第 %s/%s 步：%s → %s · 本批 %s 瓶', '%s - step %s/%s: %s -> %s - %s bottles'),
     'gui.industry.brewery.product': ('产物：%s', 'Product: %s'),
     'gui.industry.brewery.product_none': ('产物：—', 'Product: -'),
+    # ---- v1.2 数字采矿机 / v1.3 精密制造台 / 物品链 ----
+    'block.industry.digital_mining_machine': ('数字采矿机', 'Digital Mining Machine'),
+    'block.industry.digital_mining_port': ('数字采矿机能量接口', 'Digital Mining Port'),
+    'block.industry.digital_mining_panel': ('数字采矿机发光面板', 'Digital Mining Panel'),
+    'block.industry.digital_mining_frame': ('数字采矿机机壳', 'Digital Mining Frame'),
+    'block.industry.precision_fab_controller': ('精密制造台（核心）', 'Precision Fab Controller'),
+    'block.industry.precision_fab_signal': ('精密制造台信号灯塔', 'Precision Fab Signal Tower'),
+    'block.industry.precision_fab_brand': ('精密制造台铭牌', 'Precision Fab Nameplate'),
+    'block.industry.precision_fab_window': ('精密制造台晶圆装载窗', 'Precision Fab Wafer Window'),
+    'block.industry.precision_fab_panel': ('精密制造台机柜门板', 'Precision Fab Door Panel'),
+    'block.industry.precision_fab_service': ('精密制造台检修板', 'Precision Fab Service Panel'),
+    'block.industry.precision_fab_port': ('精密制造台能源接口', 'Precision Fab Power Port'),
+    'block.industry.precision_fab_base': ('精密制造台底座', 'Precision Fab Base'),
+    'item.industry.high_purity_silicon': ('高纯硅', 'High-Purity Silicon'),
+    'item.industry.electronic_component': ('电子元件', 'Electronic Component'),
+    'item.industry.processor': ('处理器', 'Processor'),
+    'container.industry.digital_mining_machine': ('数字采矿机', 'Digital Mining Machine'),
+    'container.industry.precision_fab': ('精密制造台', 'Precision Fab'),
+    'gui.industry.status.structure': ('结构不完整', 'Incomplete structure'),
+    'gui.industry.digital.filter': ('筛选', 'Filter'),
+    'gui.industry.precision.status': ('状态：%s', 'Status: %s'),
+    'jei.industry.precision_fab': ('精密制造台', 'Precision Fab'),
 }
 for fn, idx in (("zh_cn.json", 0), ("en_us.json", 1)):
     p = os.path.join(ASSETS, "lang", fn)

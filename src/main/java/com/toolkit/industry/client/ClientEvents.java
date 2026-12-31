@@ -73,6 +73,8 @@ public final class ClientEvents {
         event.register(ModMenus.FARM_MACHINE.get(), FarmMachineScreen::new);
         event.register(ModMenus.PIPE_FILTER.get(), PipeFilterScreen::new);
         event.register(ModMenus.AUTO_BREWERY.get(), AutoBreweryScreen::new);
+        event.register(ModMenus.PRECISION_FAB.get(), PrecisionFabScreen::new);
+        event.register(ModMenus.DIGITAL_MINING_MACHINE.get(), DigitalMiningMachineScreen::new);
     }
 
     @SubscribeEvent

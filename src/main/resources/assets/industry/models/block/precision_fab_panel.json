@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "top": "industry:block/precision_fab_top",
+    "bottom": "industry:block/precision_fab_side",
+    "side": "industry:block/precision_fab_side",
+    "front": "industry:block/precision_fab_panel_front"
+  }
+}

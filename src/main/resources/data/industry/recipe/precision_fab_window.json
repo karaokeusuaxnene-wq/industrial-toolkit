@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:glass",
+    "minecraft:glass",
+    "minecraft:iron_ingot",
+    "industry:electronic_component"
+  ],
+  "result": {
+    "count": 1,
+    "id": "industry:precision_fab_window"
+  }
+}

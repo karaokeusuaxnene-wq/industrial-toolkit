@@ -27,6 +27,9 @@ public final class IndustryConfig {
     public static final ModConfigSpec.IntValue FUEL_GEN_OUTPUT;
     public static final ModConfigSpec.DoubleValue FUEL_GEN_EFFICIENCY;
     public static final ModConfigSpec.IntValue FARM_POWER;
+    public static final ModConfigSpec.IntValue PRECISION_POWER;
+    public static final ModConfigSpec.IntValue PRECISION_BUFFER;
+    public static final ModConfigSpec.IntValue DIGITAL_BUFFER;
     // ---- 自动化炼药台 ----
     public static final ModConfigSpec.IntValue BREW_TICKS_PER_STEP;
     public static final ModConfigSpec.IntValue BREW_STEPS_PER_BLAZE;
@@ -64,6 +67,13 @@ public final class IndustryConfig {
         FUEL_GEN_OUTPUT = b.defineInRange("fuelGeneratorOutput", 35, 1, 100000);
         FUEL_GEN_EFFICIENCY = b.defineInRange("fuelGeneratorEfficiency", 0.35, 0.01, 1.0);
         FARM_POWER = b.defineInRange("farmMachinePower", 12, 1, 100000);
+        b.pop();
+        b.push("precision");
+        PRECISION_POWER = b.comment("Precision fab input power in W (EU/t)").defineInRange("power", 10, 1, 1000);
+        PRECISION_BUFFER = b.comment("Precision fab internal energy buffer").defineInRange("buffer", 4000, 100, 1000000);
+        b.pop();
+        b.push("digital");
+        DIGITAL_BUFFER = b.comment("Digital mining machine internal energy buffer (EU)").defineInRange("buffer", 8000, 100, 10000000);
         b.pop();
         b.push("brewing");
         BREW_TICKS_PER_STEP = b.comment("Ticks per brewing step. Default 200 (10s); vanilla brewing stand is 400. Range 20-400.")

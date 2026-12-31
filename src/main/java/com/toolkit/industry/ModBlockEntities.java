@@ -4,6 +4,8 @@ import com.toolkit.industry.block.AccumulatorBlockEntity;
 import com.toolkit.industry.block.ApplianceBlockEntity;
 import com.toolkit.industry.block.ChemicalPlantBlockEntity;
 import com.toolkit.industry.block.CreativeEnergyBlockEntity;
+import com.toolkit.industry.block.DigitalMiningMachineBlockEntity;
+import com.toolkit.industry.block.DigitalMiningPortBlockEntity;
 import com.toolkit.industry.block.ElectricLampBlockEntity;
 import com.toolkit.industry.block.FarmCoreBlockEntity;
 import com.toolkit.industry.block.FluidTankBlockEntity;
@@ -13,6 +15,8 @@ import com.toolkit.industry.block.FuelInletBlockEntity;
 import com.toolkit.industry.block.LogisticsPipeBlockEntity;
 import com.toolkit.industry.block.MiningMachineBlockEntity;
 import com.toolkit.industry.block.PowerOutputBlockEntity;
+import com.toolkit.industry.block.PrecisionFabBlockEntity;
+import com.toolkit.industry.block.PrecisionFabPortBlockEntity;
 import com.toolkit.industry.block.SmallCombustionEngineBlockEntity;
 import com.toolkit.industry.block.WirelessTransmitterBlockEntity;
 import com.toolkit.industry.brewery.AutoBreweryBlockEntity;
@@ -66,6 +70,15 @@ public final class ModBlockEntities {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AutoBreweryBlockEntity>> AUTO_BREWERY =
             BLOCK_ENTITIES.register("auto_brewery", () -> new BlockEntityType<>(AutoBreweryBlockEntity::new, ModBlocks.AUTO_BREWERY.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PrecisionFabBlockEntity>> PRECISION_FAB_CONTROLLER =
+            BLOCK_ENTITIES.register("precision_fab_controller", () -> new BlockEntityType<>(PrecisionFabBlockEntity::new, ModBlocks.PRECISION_FAB_CONTROLLER.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PrecisionFabPortBlockEntity>> PRECISION_FAB_PORT =
+            BLOCK_ENTITIES.register("precision_fab_port", () -> new BlockEntityType<>(PrecisionFabPortBlockEntity::new, ModBlocks.PRECISION_FAB_PORT.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DigitalMiningMachineBlockEntity>> DIGITAL_MINING_MACHINE =
+            BLOCK_ENTITIES.register("digital_mining_machine", () -> new BlockEntityType<>(DigitalMiningMachineBlockEntity::new, ModBlocks.DIGITAL_MINING_MACHINE.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DigitalMiningPortBlockEntity>> DIGITAL_MINING_PORT =
+            BLOCK_ENTITIES.register("digital_mining_port", () -> new BlockEntityType<>(DigitalMiningPortBlockEntity::new, ModBlocks.DIGITAL_MINING_PORT.get()));
 
     private ModBlockEntities() {
     }

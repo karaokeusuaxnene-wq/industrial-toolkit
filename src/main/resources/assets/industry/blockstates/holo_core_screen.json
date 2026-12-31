@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "industry:block/holo_core_screen",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "industry:block/holo_core_screen"
+    },
+    "facing=south": {
+      "model": "industry:block/holo_core_screen",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "industry:block/holo_core_screen",
+      "y": 270
+    }
+  }
+}
