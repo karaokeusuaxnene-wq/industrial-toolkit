@@ -32,28 +32,20 @@ public class WrenchItem extends Item {
         Player player = ctx.getPlayer();
         if (player == null) return InteractionResult.PASS;
         if (level.getBlockEntity(pos) instanceof LogisticsPipeBlockEntity pipe) {
-            if (ctx.isSecondaryUseActive() || player.isShiftKeyDown()) {
-                if (!level.isClientSide() && player instanceof net.minecraft.server.level.ServerPlayer sp) {
+            if (!level.isClientSide() && player instanceof net.minecraft.server.level.ServerPlayer sp) {
+                if (ctx.isSecondaryUseActive() || player.isShiftKeyDown()) {
+                    // Shift+右键：直接打开所点那一面的过滤白名单
                     Direction face = ctx.getClickedFace();
                     int idx = face.ordinal();
                     Component title = Component.translatable("container.industry.pipe_filter")
                             .append(" · " + face.name().toLowerCase(Locale.ROOT) + " · " + pipe.modeName(idx));
                     sp.openMenu(new SimpleMenuProvider((id, inv, p) -> new PipeFilterMenu(id, inv, pipe, idx), title),
                             buf -> buf.writeVarInt(idx));
+                } else {
+                    // 普通右键：打开管道配置界面（6 个面逐面切换 无/输出/输入 + 每面过滤按钮）
+                    sp.openMenu(new SimpleMenuProvider((id, inv, p) -> new com.toolkit.industry.menu.PipeConfigMenu(id, inv, pipe),
+                            Component.translatable("container.industry.pipe_config")), buf -> buf.writeBlockPos(pos));
                 }
-                return InteractionResult.SUCCESS;
-            }
-            if (!level.isClientSide()) {
-                Direction face = ctx.getClickedFace();
-                int idx = face.ordinal();
-                pipe.modes[idx] = LogisticsPipeBlockEntity.nextMode(pipe.modes[idx]);
-                pipe.setChanged();
-                String key = switch (pipe.modes[idx]) {
-                    case LogisticsPipeBlockEntity.MODE_OUT -> "message.industry.pipe_out";
-                    case LogisticsPipeBlockEntity.MODE_IN -> "message.industry.pipe_in";
-                    default -> "message.industry.pipe_none";
-                };
-                player.displayClientMessage(Component.translatable(key, face.name().toLowerCase(Locale.ROOT)), true);
             }
             return InteractionResult.SUCCESS;
         }

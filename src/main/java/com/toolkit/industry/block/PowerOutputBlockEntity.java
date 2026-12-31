@@ -103,6 +103,7 @@ public class PowerOutputBlockEntity extends BlockEntity implements MenuProvider,
         int max = IndustryConfig.LARGE_MAX_UNITS.get();
         int foundUnits = 0;
         BlockPos foundInlet = null;
+        int minUnitY = Integer.MAX_VALUE;
         boolean ok = true;
         while (!queue.isEmpty() && ok) {
             BlockPos p = queue.poll();
@@ -113,6 +114,7 @@ public class PowerOutputBlockEntity extends BlockEntity implements MenuProvider,
                 allowed = true;
             } else if (b == ModBlocks.HEAT_ENGINE_UNIT.get()) {
                 foundUnits++;
+                if (p.getY() < minUnitY) minUnitY = p.getY();
                 allowed = true;
                 if (foundUnits > max) ok = false;
             } else if (b == ModBlocks.FUEL_INLET.get()) {
@@ -138,7 +140,9 @@ public class PowerOutputBlockEntity extends BlockEntity implements MenuProvider,
                 if (!seen.contains(n)) queue.add(n);
             }
         }
-        if (ok && foundUnits >= 1 && foundInlet != null) {
+        // 特性：热机单元不能低于进料口（单元 Y >= 进料口 Y），否则视为结构不成立
+        boolean unitsBelowInlet = foundInlet != null && minUnitY < foundInlet.getY();
+        if (ok && foundUnits >= 1 && foundInlet != null && !unitsBelowInlet) {
             valid = true;
             units = foundUnits;
             inletPos = foundInlet;

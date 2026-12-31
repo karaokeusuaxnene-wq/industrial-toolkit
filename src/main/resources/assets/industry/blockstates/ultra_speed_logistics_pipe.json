@@ -1,0 +1,171 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "industry:block/ultra_speed_logistics_pipe_core"
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "south_state": "1"
+      },
+      "apply": {
+        "model": "industry:block/ultra_speed_logistics_pipe_arm_south"
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "south_state": "0"
+      },
+      "apply": {
+        "model": "industry:block/ultra_speed_logistics_pipe_arm_south_none"
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "south_state": "2"
+      },
+      "apply": {
+        "model": "industry:block/ultra_speed_logistics_pipe_arm_south_in"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "north_state": "1"
+      },
+      "apply": {
+        "model": "industry:block/ultra_speed_logistics_pipe_arm_north"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "north_state": "0"
+      },
+      "apply": {
+        "model": "industry:block/ultra_speed_logistics_pipe_arm_north_none"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "north_state": "2"
+      },
+      "apply": {
+        "model": "industry:block/ultra_speed_logistics_pipe_arm_north_in"
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "east_state": "1"
+      },
+      "apply": {
+        "model": "industry:block/ultra_speed_logistics_pipe_arm_east"
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "east_state": "0"
+      },
+      "apply": {
+        "model": "industry:block/ultra_speed_logistics_pipe_arm_east_none"
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "east_state": "2"
+      },
+      "apply": {
+        "model": "industry:block/ultra_speed_logistics_pipe_arm_east_in"
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "west_state": "1"
+      },
+      "apply": {
+        "model": "industry:block/ultra_speed_logistics_pipe_arm_west"
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "west_state": "0"
+      },
+      "apply": {
+        "model": "industry:block/ultra_speed_logistics_pipe_arm_west_none"
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "west_state": "2"
+      },
+      "apply": {
+        "model": "industry:block/ultra_speed_logistics_pipe_arm_west_in"
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "up_state": "1"
+      },
+      "apply": {
+        "model": "industry:block/ultra_speed_logistics_pipe_arm_up"
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "up_state": "0"
+      },
+      "apply": {
+        "model": "industry:block/ultra_speed_logistics_pipe_arm_up_none"
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "up_state": "2"
+      },
+      "apply": {
+        "model": "industry:block/ultra_speed_logistics_pipe_arm_up_in"
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "down_state": "1"
+      },
+      "apply": {
+        "model": "industry:block/ultra_speed_logistics_pipe_arm_down"
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "down_state": "0"
+      },
+      "apply": {
+        "model": "industry:block/ultra_speed_logistics_pipe_arm_down_none"
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "down_state": "2"
+      },
+      "apply": {
+        "model": "industry:block/ultra_speed_logistics_pipe_arm_down_in"
+      }
+    }
+  ]
+}

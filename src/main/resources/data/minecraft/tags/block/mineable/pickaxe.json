@@ -16,6 +16,8 @@
     "industry:advanced_wireless_transmitter",
     "industry:high_freq_wireless_transmitter",
     "industry:logistics_pipe",
+    "industry:high_speed_logistics_pipe",
+    "industry:ultra_speed_logistics_pipe",
     "industry:small_tank",
     "industry:medium_tank",
     "industry:large_tank",

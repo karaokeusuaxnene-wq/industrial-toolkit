@@ -1,3 +1,6 @@
 {
-  "parent": "industry:block/logistics_pipe"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "industry:item/logistics_pipe"
+  }
 }

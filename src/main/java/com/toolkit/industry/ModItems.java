@@ -50,7 +50,9 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> BASIC_WIRELESS_TRANSMITTER = block(ModBlocks.BASIC_WIRELESS_TRANSMITTER);
     public static final DeferredItem<BlockItem> ADVANCED_WIRELESS_TRANSMITTER = block(ModBlocks.ADVANCED_WIRELESS_TRANSMITTER);
     public static final DeferredItem<BlockItem> HIGH_FREQ_WIRELESS_TRANSMITTER = block(ModBlocks.HIGH_FREQ_WIRELESS_TRANSMITTER);
-    public static final DeferredItem<BlockItem> LOGISTICS_PIPE = block(ModBlocks.LOGISTICS_PIPE);
+    public static final DeferredItem<BlockItem> LOGISTICS_PIPE = reg("logistics_pipe", props -> new com.toolkit.industry.item.PipeItem(ModBlocks.LOGISTICS_PIPE.get(), props), p -> p);
+    public static final DeferredItem<BlockItem> HIGH_SPEED_LOGISTICS_PIPE = reg("high_speed_logistics_pipe", props -> new com.toolkit.industry.item.PipeItem(ModBlocks.HIGH_SPEED_LOGISTICS_PIPE.get(), props), p -> p);
+    public static final DeferredItem<BlockItem> ULTRA_SPEED_LOGISTICS_PIPE = reg("ultra_speed_logistics_pipe", props -> new com.toolkit.industry.item.PipeItem(ModBlocks.ULTRA_SPEED_LOGISTICS_PIPE.get(), props), p -> p);
     public static final DeferredItem<BlockItem> SMALL_TANK = block(ModBlocks.SMALL_TANK);
     public static final DeferredItem<BlockItem> MEDIUM_TANK = block(ModBlocks.MEDIUM_TANK);
     public static final DeferredItem<BlockItem> LARGE_TANK = block(ModBlocks.LARGE_TANK);
@@ -91,6 +93,7 @@ public final class ModItems {
     public static final DeferredItem<Item> STEEL_INGOT = reg("steel_ingot", Item::new, p -> p);
     public static final DeferredItem<WrenchItem> WRENCH = reg("wrench", WrenchItem::new, p -> p.stacksTo(1));
     public static final DeferredItem<MultimeterItem> MULTIMETER = reg("multimeter", MultimeterItem::new, p -> p.stacksTo(1));
+    public static final DeferredItem<com.toolkit.industry.item.GuideBookItem> GUIDE_BOOK = reg("guide_book", com.toolkit.industry.item.GuideBookItem::new, p -> p.stacksTo(1));
 
     // ---------------- v1.1 新方块物品 ----------------
     public static final DeferredItem<BlockItem> SULFUR_ORE = block(ModBlocks.SULFUR_ORE);

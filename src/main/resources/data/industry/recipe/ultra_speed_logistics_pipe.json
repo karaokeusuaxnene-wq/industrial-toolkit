@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "industry:high_speed_logistics_pipe",
+    "industry:high_speed_logistics_pipe",
+    "minecraft:diamond"
+  ],
+  "result": {
+    "count": 2,
+    "id": "industry:ultra_speed_logistics_pipe"
+  }
+}

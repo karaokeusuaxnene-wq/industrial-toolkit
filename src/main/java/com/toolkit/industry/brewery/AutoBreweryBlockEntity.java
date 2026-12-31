@@ -50,7 +50,7 @@ import net.minecraft.world.level.storage.ValueOutput;
  * 服务端每 tick 驱动一个状态机：红石暂停 → 有批次就跑批次（取料/扣燃料/计时/混酿/推成品）
  * → 没批次就按目标药水族挑形态并开新批。客户端只读 ContainerData。
  */
-public class AutoBreweryBlockEntity extends BlockEntity implements Container, MenuProvider, ContainerData {
+public class AutoBreweryBlockEntity extends BlockEntity implements Container, MenuProvider, ContainerData, com.toolkit.industry.energy.ItemPort {
     private static final Logger LOGGER = LoggerFactory.getLogger("AutoBrewery");
 
     public static final int INPUT_START = 0;
@@ -661,6 +661,28 @@ public class AutoBreweryBlockEntity extends BlockEntity implements Container, Me
     }
 
     // ------------------------------------------------------------ 序列化
+
+    // ---------------- ItemPort：管道只能从成品槽抽，只能往原料/燃料槽塞 ----------------
+
+    @Override
+    public Container container() {
+        return this;
+    }
+
+    @Override
+    public int[] extractSlots() {
+        int[] out = new int[OUTPUT_COUNT];
+        for (int i = 0; i < OUTPUT_COUNT; i++) out[i] = OUTPUT_START + i;
+        return out;
+    }
+
+    @Override
+    public int[] insertSlots() {
+        int[] in = new int[INPUT_COUNT + 1];
+        for (int i = 0; i < INPUT_COUNT; i++) in[i] = INPUT_START + i;
+        in[INPUT_COUNT] = SLOT_FUEL;
+        return in;
+    }
 
     @Override
     protected void saveAdditional(ValueOutput output) {

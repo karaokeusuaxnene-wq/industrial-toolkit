@@ -11,6 +11,7 @@ import com.toolkit.industry.menu.FuelGeneratorMenu;
 import com.toolkit.industry.menu.FuelInletMenu;
 import com.toolkit.industry.menu.LargeEngineMenu;
 import com.toolkit.industry.menu.MiningMachineMenu;
+import com.toolkit.industry.menu.PipeConfigMenu;
 import com.toolkit.industry.menu.PipeFilterMenu;
 import com.toolkit.industry.menu.PrecisionFabMenu;
 import com.toolkit.industry.menu.PumpMenu;
@@ -51,6 +52,8 @@ public final class ModMenus {
             MENUS.register("farm_machine", () -> new MenuType<>(FarmMachineMenu::new, FeatureFlags.VANILLA_SET));
     public static final DeferredHolder<MenuType<?>, MenuType<PipeFilterMenu>> PIPE_FILTER =
             MENUS.register("pipe_filter", () -> IMenuTypeExtension.create((id, inv, buf) -> new PipeFilterMenu(id, inv, buf)));
+    public static final DeferredHolder<MenuType<?>, MenuType<PipeConfigMenu>> PIPE_CONFIG =
+            MENUS.register("pipe_config", () -> IMenuTypeExtension.create((id, inv, buf) -> new PipeConfigMenu(id, inv, buf)));
 
     public static final DeferredHolder<MenuType<?>, MenuType<AutoBreweryMenu>> AUTO_BREWERY =
             MENUS.register("auto_brewery", () -> new MenuType<>(AutoBreweryMenu::new, FeatureFlags.VANILLA_SET));

@@ -40,7 +40,7 @@ import net.minecraft.world.level.storage.ValueOutput;
  * 2×2 自动农机（1 核心 + 3 机架）：连通的整片耕地都是它的田（水渠可穿过，上限 1024 格）。
  * 每 5 tick 做一次操作（60 EU/次，12 W 额定）：收成熟的（产物进 18 格产出槽）并补种；没有可收的就播种。
  */
-public class FarmCoreBlockEntity extends BlockEntity implements Container, MenuProvider, ContainerData, EnergyEndpoint {
+public class FarmCoreBlockEntity extends BlockEntity implements Container, MenuProvider, ContainerData, EnergyEndpoint, com.toolkit.industry.energy.ItemPort {
     public static final int SEED_SLOTS = 9;
     public static final int OUTPUT_SLOTS = 18;
     public static final int SIZE = SEED_SLOTS + OUTPUT_SLOTS;
@@ -495,6 +495,27 @@ public class FarmCoreBlockEntity extends BlockEntity implements Container, MenuP
     @Override
     public AbstractContainerMenu createMenu(int id, Inventory inv, Player player) {
         return new FarmMachineMenu(id, inv, this);
+    }
+
+    // ---------------- ItemPort：管道只能从产出槽抽，只能往种子槽塞 ----------------
+
+    @Override
+    public Container container() {
+        return this;
+    }
+
+    @Override
+    public int[] extractSlots() {
+        int[] out = new int[OUTPUT_SLOTS];
+        for (int i = 0; i < OUTPUT_SLOTS; i++) out[i] = SEED_SLOTS + i;
+        return out;
+    }
+
+    @Override
+    public int[] insertSlots() {
+        int[] in = new int[SEED_SLOTS];
+        for (int i = 0; i < SEED_SLOTS; i++) in[i] = i;
+        return in;
     }
 
     @Override

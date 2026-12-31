@@ -21,6 +21,7 @@ import com.toolkit.industry.block.PumpBlock;
 import com.toolkit.industry.block.FluidTankBlock;
 import com.toolkit.industry.block.FuelInletBlock;
 import com.toolkit.industry.block.LogisticsPipeBlock;
+import com.toolkit.industry.block.PipeTier;
 import com.toolkit.industry.block.MiningMachineBlock;
 import com.toolkit.industry.block.PowerOutputBlock;
 import com.toolkit.industry.block.SmallCombustionEngineBlock;
@@ -67,8 +68,14 @@ public final class ModBlocks {
     public static final DeferredBlock<WirelessTransmitterBlock> ADVANCED_WIRELESS_TRANSMITTER = transmitter("advanced_wireless_transmitter", TransmitterTier.ADVANCED);
     public static final DeferredBlock<WirelessTransmitterBlock> HIGH_FREQ_WIRELESS_TRANSMITTER = transmitter("high_freq_wireless_transmitter", TransmitterTier.HIGH_FREQ);
 
-    public static final DeferredBlock<LogisticsPipeBlock> LOGISTICS_PIPE = BLOCKS.registerBlock("logistics_pipe",
-            LogisticsPipeBlock::new, props -> props.strength(0.5F).sound(SoundType.METAL).noOcclusion().noCollision());
+    public static final DeferredBlock<LogisticsPipeBlock> LOGISTICS_PIPE = pipe("logistics_pipe", PipeTier.BASIC);
+    public static final DeferredBlock<LogisticsPipeBlock> HIGH_SPEED_LOGISTICS_PIPE = pipe("high_speed_logistics_pipe", PipeTier.FAST);
+    public static final DeferredBlock<LogisticsPipeBlock> ULTRA_SPEED_LOGISTICS_PIPE = pipe("ultra_speed_logistics_pipe", PipeTier.ULTRA);
+
+    private static DeferredBlock<LogisticsPipeBlock> pipe(String name, PipeTier tier) {
+        return BLOCKS.registerBlock(name, props -> new LogisticsPipeBlock(tier, props),
+                props -> props.strength(0.5F).sound(SoundType.GLASS).noOcclusion().noCollision());
+    }
 
     public static final DeferredBlock<FluidTankBlock> SMALL_TANK = tank("small_tank", TankTier.SMALL);
     public static final DeferredBlock<FluidTankBlock> MEDIUM_TANK = tank("medium_tank", TankTier.MEDIUM);

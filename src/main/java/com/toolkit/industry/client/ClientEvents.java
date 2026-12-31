@@ -1,6 +1,7 @@
 package com.toolkit.industry.client;
 
 import com.toolkit.industry.IndustryMod;
+import com.toolkit.industry.ModBlockEntities;
 import com.toolkit.industry.ModEntities;
 import com.toolkit.industry.ModFluids;
 import com.toolkit.industry.ModMenus;
@@ -72,6 +73,7 @@ public final class ClientEvents {
         event.register(ModMenus.FUEL_GENERATOR.get(), FuelGeneratorScreen::new);
         event.register(ModMenus.FARM_MACHINE.get(), FarmMachineScreen::new);
         event.register(ModMenus.PIPE_FILTER.get(), PipeFilterScreen::new);
+        event.register(ModMenus.PIPE_CONFIG.get(), PipeConfigScreen::new);
         event.register(ModMenus.AUTO_BREWERY.get(), AutoBreweryScreen::new);
         event.register(ModMenus.PRECISION_FAB.get(), PrecisionFabScreen::new);
         event.register(ModMenus.DIGITAL_MINING_MACHINE.get(), DigitalMiningMachineScreen::new);
@@ -88,6 +90,7 @@ public final class ClientEvents {
         event.registerEntityRenderer(ModEntities.IRON_BOAT.get(), ctx -> new BoatRenderer(ctx, IRON_BOAT_LAYER));
         event.registerEntityRenderer(ModEntities.POWERED_IRON_BOAT.get(), ctx -> new BoatRenderer(ctx, POWERED_BOAT_LAYER));
         event.registerEntityRenderer(ModEntities.BOMB.get(), TntRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.PIPE.get(), LogisticsPipeRenderer::new);
     }
 
     @SubscribeEvent

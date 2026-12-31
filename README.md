@@ -267,3 +267,54 @@ Minecraft 1.21.11（NeoForge 21.11.48）科技模组（modid `industry`）：能
 
 - **物品名显示英文的原因**：这两台机器注册的是 BlockItem，物品名的翻译键是 `item.industry.digital_mining_machine` / `item.industry.precision_fab_controller`，而语言文件里只写了 `block.industry.*` 的键（物品键缺失 → 回退显示英文）。已在 `zh_cn.json` / `en_us.json` 与 `tools/gen_data.py` 的 EXTRA 中补齐两个物品键：数字采矿机 / 精密制造台。
 - **C4 点燃后不受重力**：`BombBlock` 新增 `noFall` 字段（`chemical_bomb=false`、`c4_bomb=true`），`BombBlock.prime` 转交给 `BombEntity.setNoFall`；`BombEntity.tick` 在 noFall 时每 tick 清零速度并 `setNoGravity(true)`，下面方块被挖空也停在原地（水流 / 爆炸冲击也不推走）；`NoFall` 已写入实体存档。化学炸弹保持与原版点燃 TNT 一样受重力下落。
+
+---
+
+## 十、物流管道改版：透明玻璃管外观 + 三级速率 + 管内物品可见流动
+
+- **三级管道**（`PipeTier` / `LogisticsPipeBlock(tier)`，共用方块实体类型 `logistics_pipe`）：
+  - `logistics_pipe` 物流管道：**1 单位/秒**（配方不变：铁锭×2 + 玻璃 → 4）
+  - `high_speed_logistics_pipe` 高速物流管道：**2 单位/秒**（物流管道×2 + 金锭 → 2）
+  - `ultra_speed_logistics_pipe` 超高速物流管道：**3 单位/秒**（高速物流管道×2 + 钻石 → 2）
+  - 「1 单位」= 1 个物品 或 200 mB 流体；每个输出面各自按秒累加额度（每 tick 加档位速率，满 20 转出 1 单位）。物品名称下方有 tooltip 标出速度与扳手用法。
+- **外观**：透明玻璃管（`render_type: translucent`）+ 档位颜色方框法兰（基础银白 / 高速金 / 超高速青蓝）。`blockstates/<id>.json` 改为六面 multipart：中心 6px 玻璃核 + 六个方向各自的玻璃管臂（两端不封口，可透视）+ 端部四根法兰条；六面布尔属性由 `LogisticsPipeBlock.updateShape` 按相邻方块（管道 / 容器 / ItemPort / 流体容器）自动更新。贴图与模型全部由 `tools/gen_pipe_assets.py` 生成。
+- **物品流动可见**：物品结算仍是瞬时的；每次搬运成功时，服务端沿「源管道 → 目的地管道」BFS 路径给每节管道写一条 `Visual`（物品、进入面、离开面、起始 tick、时长 = 档位 travelTicks），随方块更新包同步到客户端。客户端 `LogisticsPipeRenderer`（`BlockEntityRenderer<Pipe, PipeRenderState>` 新渲染管线，`ItemModelResolver.updateForTopItem` + `ItemStackRenderState.submit`）在玻璃管里绘制物品：直线管走直线、拐弯过中心折线，带缓慢自转，随 `level.getGameTime()` 连续运动。流体搬运不画物品。
+- **旧存档**：已有管道方块读档后六向布尔默认 false，会在最近一次邻居更新时自动补齐管臂；旧贴图 `logistics_pipe.png` 与旧单块模型已删除。
+- 其他：`ModItems` 三种管道改用 `item/PipeItem`（带 tooltip）；`gen_data.py` 增加两个新管道配方、战利品表/工具标签、物品/方块/提示语言键；`ClientEvents.registerRenderers` 注册 `LogisticsPipeRenderer`。
+- 已验证：`tools/build.py` 通过；`tools/launch_test.py` 资源重载到声音引擎无模型/加载报错（未在游戏内实测外观与动画）。
+
+---
+
+## 十一、管道「从输出端抽」的槽位规则（修正抽错槽位）
+
+- 旧实现：相邻方块是 `ItemPort` 用其 `extractSlots()`；否则只要实现 `Container` 就整箱所有槽都抽/都塞——导致原版熔炉会把输入/燃料也抽走、自动化炼药台和农机核心会把原料/种子抽走。
+- 现规则（`LogisticsPipeBlockEntity.extractableSlots / insertableSlots / canInsertInto`）：
+  1. **本模组机器（ItemPort）**：抽 = `extractSlots()`（产出槽）；塞 = `insertSlots()`。没有产出槽的机器（小型内燃机 `extractSlots()` 为空）抽不出任何东西。
+  2. **原版熔炉类（AbstractFurnaceBlockEntity：熔炉/高炉/烟熏炉）**：只有底面（产出面）能抽产物槽；顶面/侧面视为输入/燃料面，不抽。
+  3. **其他原版带面规则的容器（WorldlyContainer：漏斗、投掷器、酿造台等）**：抽 = `getSlotsForFace(面)` ∩ `canTakeItemThroughFace`；塞 = `getSlotsForFace(面)` ∩ `canPlaceItemThroughFace`。
+  4. **普通容器（箱子/木桶/潜影盒等）**：没有输入输出之分，整箱可抽、有空位可塞。
+- 补声明：`AutoBreweryBlockEntity`（炼药台）实现 `ItemPort`——抽成品槽 26..45，塞原料槽 0..24 + 燃料槽 25；`FarmCoreBlockEntity`（农机核心）实现 `ItemPort`——抽产出槽 9..26，塞种子槽 0..8。
+- 注意：管道连接面决定语义——OUT 面要贴在机器的**输出面**（熔炉底面；本模组机器任意面，槽位由机器自身声明），送入口贴在目标容器/机器**输入面**。
+
+---
+
+## 十二、管道交互修正 + 三态外观（无状态红环 / 输出本色环 / 输入收细蓝环）
+
+- **为什么之前「设了没效果」**：模式只能通过扳手右键「被点到的那个面」切换，而真正需要配置的面（贴着机器/箱子的那一面）被邻居方块挡死、根本点不到；能点到的多是朝空气或朝另一根管道的面，设了也没有作用。
+- **新交互**：扳手**普通右键**管道 → 打开 `PipeConfigMenu` / `PipeConfigScreen`（176×132）：6 个方向各一行（方向名 + 模式按钮 + 过滤按钮）。
+  - 点模式按钮（`clickMenuButton`，id=面序号）轮换该面：无状态 → 输出（从这面抽）→ 输入（送到这面），按钮文字用 红 / 白 / 浅蓝 区分；6 面模式经 `ContainerData` 同步到客户端。
+  - 点「过滤」发 `OpenPipeFilterPayload`，服务端打开该面的 9 格过滤白名单（与扳手 Shift+右键同一界面）。
+  - 扳手 Shift+右键仍保留：直接打开所点面的过滤。
+- **三态外观**（`LogisticsPipeBlock` 新增 6 个 `*_state` 属性 0/1/2，`withConnections` 计算，`LogisticsPipeBlockEntity.syncPipeState()` 在模式变化后刷新方块状态）：面向非管道邻居的面按模式显示——无状态=**红环**；输出=档位本色环（白/金/青）；输入=**管臂逐级收细**（6px→4px）+ 末端**更小的蓝环**（外径 8px、内径 4px，原 10px）；面向另一根管道或未连接的面不显示状态（本色环 / 无管臂）。
+- 生成脚本 `tools/gen_pipe_assets.py` 新增 `*_frame_none.png`（红）、`*_frame_in.png`（蓝）、`*_arm_<dir>_none.json`、`*_arm_<dir>_in.json`，blockstate 的 multipart 用 `{d:true, d_state:0/1/2}` 选模型。
+- 语言：`container.industry.pipe_config`、`gui.industry.pipe_dir.*`、`gui.industry.pipe_mode.*`、`gui.industry.pipe_filter_btn`；更新工具提示。
+- 备注：此次改完时用户自己的游戏正在运行，电脑内存吃紧，未再启动第二个游戏实例做冒烟测试（编译通过、模型 JSON 校验通过）。测试时请重启游戏加载新 jar。
+
+---
+
+## 十三、玩法指导手册（guide_book）+ 大型内燃机「热机单元不得低于进料口」规则
+
+- **新物品 `guide_book` 玩法指导手册**：配方 `书 + 铜锭`（无序）；右键打开 8 页说明书界面（`client/GuideBookScreen`，340×212 羊皮纸面板，上一页/下一页按钮 + 页码，Esc 关闭，`isPauseScreen=false`）。
+  页面内容（中英双语，语言键 `guide.industry.pN.title/body`，`\n` 分段自动折行）：1 能量与发电；2 电线/变压器/蓄电器/无线传能；3 大型内燃机（含下方新规则）；4 采矿与加工链；5 数字采矿机与爆破；6 物流管道三级与三色环/配置界面；7 流体/农业/其它设备；8 工具与常见问题排查。
+- **大型内燃机新规则**（`PowerOutputBlockEntity.validate`）：BFS 校验时记录热机单元的最低 Y，若存在单元 Y < 进料口 Y（热机单元低于进料口）→ 结构无效（`valid=false`），与用户描述的特性一致；`message.industry.engine_invalid` 提示补上该条件。
+- 资源：`tools/gen_guide_assets.py` 生成 `textures/item/guide_book.png`、`models/item/guide_book.json`、`items/guide_book.json`。

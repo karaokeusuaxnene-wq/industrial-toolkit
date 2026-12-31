@@ -43,7 +43,8 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WirelessTransmitterBlockEntity>> WIRELESS_TRANSMITTER =
             BLOCK_ENTITIES.register("wireless_transmitter", () -> new BlockEntityType<>(WirelessTransmitterBlockEntity::new, ModBlocks.BASIC_WIRELESS_TRANSMITTER.get(), ModBlocks.ADVANCED_WIRELESS_TRANSMITTER.get(), ModBlocks.HIGH_FREQ_WIRELESS_TRANSMITTER.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LogisticsPipeBlockEntity>> PIPE =
-            BLOCK_ENTITIES.register("logistics_pipe", () -> new BlockEntityType<>(LogisticsPipeBlockEntity::new, ModBlocks.LOGISTICS_PIPE.get()));
+            BLOCK_ENTITIES.register("logistics_pipe", () -> new BlockEntityType<>(LogisticsPipeBlockEntity::new,
+                    ModBlocks.LOGISTICS_PIPE.get(), ModBlocks.HIGH_SPEED_LOGISTICS_PIPE.get(), ModBlocks.ULTRA_SPEED_LOGISTICS_PIPE.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FluidTankBlockEntity>> TANK =
             BLOCK_ENTITIES.register("tank", () -> new BlockEntityType<>(FluidTankBlockEntity::new, ModBlocks.SMALL_TANK.get(), ModBlocks.MEDIUM_TANK.get(), ModBlocks.LARGE_TANK.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ChemicalPlantBlockEntity>> CHEMICAL_PLANT =

@@ -76,11 +76,14 @@ shapeless("high_freq_wireless_transmitter", [NS + ":advanced_wireless_transmitte
 
 # 管道 / 储罐 / 工具
 shapeless("logistics_pipe", [MC + "iron_ingot", MC + "iron_ingot", MC + "glass"], "logistics_pipe", 4)
+shapeless("high_speed_logistics_pipe", [NS + ":logistics_pipe", NS + ":logistics_pipe", MC + "gold_ingot"], "high_speed_logistics_pipe", 2)
+shapeless("ultra_speed_logistics_pipe", [NS + ":high_speed_logistics_pipe", NS + ":high_speed_logistics_pipe", MC + "diamond"], "ultra_speed_logistics_pipe", 2)
 shaped("small_tank", ["IGI", "G G", "IGI"], {"I": MC + "iron_ingot", "G": MC + "glass"}, "small_tank")
 shapeless("medium_tank", [NS + ":small_tank", NS + ":steel_ingot", NS + ":steel_ingot", NS + ":steel_ingot", NS + ":steel_ingot", NS + ":plastic", NS + ":plastic"], "medium_tank")
 shapeless("large_tank", [NS + ":medium_tank", NS + ":steel_ingot", NS + ":steel_ingot", NS + ":steel_ingot", NS + ":steel_ingot", NS + ":plastic", NS + ":plastic", NS + ":plastic"], "large_tank")
 shaped("wrench", [" I ", "SI ", " S "], {"I": MC + "iron_ingot", "S": MC + "stick"}, "wrench")
 shapeless("multimeter", [MC + "glass", MC + "redstone", MC + "copper_ingot", MC + "gold_ingot"], "multimeter")
+shapeless("guide_book", [MC + "book", MC + "copper_ingot"], "guide_book")
 
 # 机器
 shaped("chemical_plant", ["ICI", "FGF", "IRI"], {"I": MC + "iron_ingot", "C": MC + "copper_ingot", "F": MC + "glass", "G": MC + "furnace", "R": MC + "redstone"}, "chemical_plant")
@@ -151,7 +154,7 @@ BLOCKS_ALL = [
     "copper_wire", "gold_wire", "low_resistance_wire", "superconductor_wire",
     "energy_storage", "advanced_energy_storage", "super_energy_storage",
     "basic_wireless_transmitter", "advanced_wireless_transmitter", "high_freq_wireless_transmitter",
-    "logistics_pipe", "small_tank", "medium_tank", "large_tank",
+    "logistics_pipe", "high_speed_logistics_pipe", "ultra_speed_logistics_pipe", "small_tank", "medium_tank", "large_tank",
     "chemical_plant", "mining_machine", "bread_maker", "electric_oven", "small_crusher",
     "electric_lamp", "chemical_bomb", "c4_bomb", "creative_energy",
     # v1.1
@@ -289,7 +292,7 @@ EXTRA = {
     "message.industry.pipe_in": ("该面（%s）：输入 —— 送入相邻容器", "Face (%s): INPUT - insert into adjacent container"),
     "message.industry.pipe_none": ("该面（%s）：关闭", "Face (%s): OFF"),
     "message.industry.engine_valid": ("结构成立：%s 个单元，效率 %s%%，输出 %s W", "Structure valid: %s units, efficiency %s%%, output %s W"),
-    "message.industry.engine_invalid": ("结构无效：需要 1 电能出口 + 1 进料口 + ≥1 热机单元面相邻连通", "Invalid: need 1 power output + 1 fuel inlet + >=1 heat unit connected"),
+    "message.industry.engine_invalid": ("结构无效：需要 1 电能出口 + 1 进料口 + ≥1 热机单元面相邻连通，且热机单元不能低于进料口", "Invalid: need 1 power output + 1 fuel inlet + >=1 heat unit connected, and no heat unit below the fuel inlet"),
     "message.industry.transmitter_ok": ("无线传能器：半径 %s 格，传导率 %s%%", "Wireless transmitter: radius %s, efficiency %s%%"),
     "message.industry.transmitter_no_base": ("需要放在蓄电器正上方", "Must be placed on top of an accumulator"),
     "message.industry.boat_fuel": ("油箱：%s / %s mB", "Tank: %s / %s mB"),
@@ -383,6 +386,35 @@ EXTRA = {
     'item.industry.electronic_component': ('电子元件', 'Electronic Component'),
     'item.industry.processor': ('处理器', 'Processor'),
     # 这两台机器的物品名走的也是 item.industry.* 键，缺了会回退成英文
+    'block.industry.high_speed_logistics_pipe': ('高速物流管道', 'High-Speed Logistics Pipe'),
+    'block.industry.ultra_speed_logistics_pipe': ('超高速物流管道', 'Ultra-Speed Logistics Pipe'),
+    'item.industry.logistics_pipe': ('物流管道', 'Logistics Pipe'),
+    'item.industry.high_speed_logistics_pipe': ('高速物流管道', 'High-Speed Logistics Pipe'),
+    'item.industry.ultra_speed_logistics_pipe': ('超高速物流管道', 'Ultra-Speed Logistics Pipe'),
+    'tooltip.industry.pipe_rate': ('搬运速度：%s 单位/秒（每单位 = 1 个物品 或 200 mB 流体）', 'Throughput: %s units/s (1 unit = 1 item or 200 mB fluid)'),
+    'tooltip.industry.pipe_usage': ('扳手右键：打开管道配置界面（逐面设 无状态/输出/输入） · 扳手 Shift+右键：所点面的过滤白名单', 'Wrench right-click: open pipe configuration (per-face None/Out/In) - Wrench Shift+right-click: filter for clicked face'),
+    'container.industry.pipe_config': ('管道配置', 'Pipe Configuration'),
+    'gui.industry.pipe_dir.down': ('下', 'Down'),
+    'gui.industry.pipe_dir.up': ('上', 'Up'),
+    'gui.industry.pipe_dir.north': ('北', 'North'),
+    'gui.industry.pipe_dir.south': ('南', 'South'),
+    'gui.industry.pipe_dir.west': ('西', 'West'),
+    'gui.industry.pipe_dir.east': ('东', 'East'),
+    'gui.industry.pipe_mode.none': ('无状态', 'None'),
+    'gui.industry.pipe_mode.out': ('输出（从这面抽）', 'Out (extract)'),
+    'gui.industry.pipe_mode.in': ('输入（送到这面）', 'In (insert)'),
+    'gui.industry.pipe_filter_btn': ('过滤', 'Filter'),
+    'container.industry.pipe_config': ('管道配置', 'Pipe Configuration'),
+    'gui.industry.pipe_dir.down': ('下', 'Down'),
+    'gui.industry.pipe_dir.up': ('上', 'Up'),
+    'gui.industry.pipe_dir.north': ('北', 'North'),
+    'gui.industry.pipe_dir.south': ('南', 'South'),
+    'gui.industry.pipe_dir.west': ('西', 'West'),
+    'gui.industry.pipe_dir.east': ('东', 'East'),
+    'gui.industry.pipe_mode.none': ('无状态', 'None'),
+    'gui.industry.pipe_mode.out': ('输出（从这面抽）', 'Out (extract)'),
+    'gui.industry.pipe_mode.in': ('输入（送到这面）', 'In (insert)'),
+    'gui.industry.pipe_filter_btn': ('过滤', 'Filter'),
     'item.industry.digital_mining_machine': ('数字采矿机', 'Digital Mining Machine'),
     'item.industry.precision_fab_controller': ('精密制造台', 'Precision Fab'),
     'container.industry.digital_mining_machine': ('数字采矿机', 'Digital Mining Machine'),
@@ -391,6 +423,27 @@ EXTRA = {
     'gui.industry.digital.filter': ('筛选', 'Filter'),
     'gui.industry.precision.status': ('状态：%s', 'Status: %s'),
     'jei.industry.precision_fab': ('精密制造台', 'Precision Fab'),
+    'item.industry.guide_book': ('玩法指导手册', 'Guide Book'),
+    'guide.industry.title': ('玩法指导手册', 'Guide Book'),
+    'guide.industry.prev': ('上一页', 'Prev'),
+    'guide.industry.next': ('下一页', 'Next'),
+    'guide.industry.page': ('%s / %s', '%s / %s'),
+    'guide.industry.p1.title': ('一、能量与发电', '1. Energy and Power'),
+    'guide.industry.p1.body': ('本模组能量单位为 EU（1 W = 1 EU/t）。机器缓存装满后多余的电会被拒绝，所以大机器要配足够的发电。\n· 小型内燃机：直接烧任何原版燃料，输出 5 W、效率 25%，紧贴电线或机器即可供电。\n· 创造能源：无限输出 100 W，用来测试电路。\n· 燃油发电机组：烧精炼油，输出 35 W、效率 35%，接在储罐或管道之后。\n· 建议起步：小型内燃机 → 铜线 → 蓄电器，再升级变压器和大型内燃机。', 'Energy unit is EU (1 W = 1 EU/t). A machine stops accepting power once its buffer is full.\n- Small Combustion Engine: burns any vanilla fuel, 5 W, 25% efficiency.\n- Creative Energy: infinite 100 W for testing.\n- Fuel Generator: burns refined oil, 35 W, 35% efficiency.\n- Suggested start: Small Engine -> Copper Wire -> Accumulator, then transformers and the large engine.'),
+    'guide.industry.p2.title': ('二、输电：电线 / 变压器 / 蓄电器 / 无线传能', '2. Transmission'),
+    'guide.industry.p2.body': ('电线四档（损耗系数 / 整网容量 / 通过上限）：铜 0.6 / 2000 EU / 20 W；金 0.7 / 4000 / 40 W；低阻 0.85 / 8000 / 80 W；超导 1.0 / 16000 / 480 W。同一张电网按最差的一根算损耗和上限，与电线长度无关。\n· 变压器三档：40 / 80 / 480 W，损耗 5% / 4% / 3%；正面是输出，其余面是输入，只能单向输电。\n· 蓄电器（电容）三级：10 万 / 50 万 / 250 万 EU，充放功率 20 / 60 / 150 W；通红石信号会停用。\n· 无线传能器三档：覆盖 8 / 16 / 32 格，效率 30% / 15% / 5%，功率 20 / 60 / 150 W；必须放在蓄电器正上方取电。', 'Wires (loss factor / network capacity / flow cap): Copper 0.6 / 2000 / 20W; Gold 0.7 / 4000 / 40W; Low-Resistance 0.85 / 8000 / 80W; Superconductor 1.0 / 16000 / 480W. The whole network uses the worst wire; length does not matter.\n- Transformers: 40 / 80 / 480 W, loss 5% / 4% / 3%; front face = output, others = input, one-way only.\n- Accumulators: 100k / 500k / 2.5M EU, rate 20 / 60 / 150 W; disabled by redstone signal.\n- Wireless Transmitters: range 8 / 16 / 32 blocks, efficiency 30% / 15% / 5%, 20 / 60 / 150 W; must sit directly on top of an accumulator.'),
+    'guide.industry.p3.title': ('三、大型内燃机（多方块）', '3. Large Combustion Engine'),
+    'guide.industry.p3.body': ('结构：电能出口控制器 ×1 + 进料口 ×1 + 热机单元 1~64 个，全部靠面相邻连通，不需要外壳。\n· 进料口有 9 格燃料槽，任何燃料都行。\n· 理论功率 10n W（n = 热机单元数），效率 0.8×(1−0.5ⁿ)，实际输出 = round(10n × 效率)。\n· 特性：热机单元不能低于进料口（单元的 Y 必须 ≥ 进料口的 Y），否则电能出口识别不了这个结构，整机无效。\n· 只能有 1 个进料口和 1 个电能出口，多了同样无效。\n· 拿扳手右键电能出口可随时查看结构是否成立、单元数与输出。', 'Structure: 1 Power Output controller + 1 Fuel Inlet + 1..64 Heat Engine Units, face-connected, no casing needed.\n- The inlet has 9 fuel slots for any fuel.\n- Theoretical power 10n W (n = heat units), efficiency 0.8*(1-0.5^n), actual output = round(10n * eff).\n- Trait: heat engine units must NOT be lower than the fuel inlet (unit Y >= inlet Y). Otherwise the power output cannot recognize the structure and it is invalid.\n- Exactly one inlet and one power output are allowed.\n- Wrench right-click the power output to check validity, unit count and output.'),
+    'guide.industry.p4.title': ('四、采矿与加工链', '4. Mining and Processing'),
+    'guide.industry.p4.body': ('· 采矿机：放钻头 + 燃料，设 X/Y 水平半径与 Z 最低/最高高度，按开始即自动挖矿。钻头三档：钢（120 W）、钨钢（240 W，更快）、超导（480 W，最快，时运 III）。\n· 矿石：硫、硝、钨（钨在深层）；粉碎机磨粉，再熔炼成锭。\n· 高纯硅：烧玻璃（熔炉 200 tick / 高炉 100 tick）。电子元件 = 高纯硅 + 铁锭。处理器 = 电子元件 + 金锭，在精密制造台加工。\n· 化工厂按 JEI 配方做化学火药、钨钢等。\n· 精密制造台：1 个物品放下生成 24 格整机；任意一格可接电、右键任意一格开界面；挖任意一格整机收回 1 个物品。', 'Mining Machine: insert a drill + fuel, set X/Y radius and Z min/max, press Start. Drills: Steel (120W), Tungsten Steel (240W, faster), Superconductor (480W, fastest, Fortune III).\n- Ores: sulfur, nitrate, tungsten (deep); crush to dust, smelt to ingots.\n- High-Purity Silicon: smelt glass (furnace 200t / blast furnace 100t). Electronic Component = silicon + iron ingot. Processor = component + gold ingot in the Precision Fab.\n- Chemical Plant recipes are listed in JEI.\n- Precision Fab: one item places a 24-block machine; any block accepts power and opens the GUI; break any block to recover one item.'),
+    'guide.industry.p5.title': ('五、数字采矿机与爆破', '5. Digital Miner and Explosives'),
+    'guide.industry.p5.body': ('· 数字采矿机：放 1 个物品生成 3×3×3 整机。钻头槽 + 燃料槽 + 筛选槽 + 27 格产出仓。\n· 筛选槽：放入某物品后只挖「挖掉会掉落它」的方块；留空 = 全部挖。\n· 整机 27 格（核心 / 机壳 / 发光面板 / 能量接口）任意一格、任意一面都能接电；右键任意一格都能打开界面。\n· 化学炸弹：半径 3、炼矿上限 16；C4：半径 4、上限 40。\n· C4 点燃后不受重力：底下挖空也不掉；化学炸弹像原版点燃 TNT 一样会下落。\n· 遥控起爆器：右键炸弹绑定（最多 8 个，64 格内），右键空气起爆。', 'Digital Mining Machine: one item places a 3x3x3 machine. Drill slot + fuel slot + filter slot + 27 output slots.\n- Filter slot: if set, only mines blocks that drop that item; empty = mine everything.\n- Any of the 27 blocks (core / frame / panel / port) on any face accepts power, and right-clicking any block opens the GUI.\n- Chemical Bomb: radius 3, ore cap 16; C4: radius 4, cap 40.\n- C4 ignores gravity after ignition (stays put if the block below is removed); Chemical Bomb falls like primed TNT.\n- Remote Detonator: right-click bombs to bind (up to 8, within 64 blocks), right-click air to detonate.'),
+    'guide.industry.p6.title': ('六、物流管道（三级）', '6. Logistics Pipes'),
+    'guide.industry.p6.body': ('三级管道：物流管道 1 单位/秒；高速物流管道 2 单位/秒；超高速物流管道 3 单位/秒。1 单位 = 1 个物品 或 200 mB 流体。\n· 环的颜色 = 该面状态：红色环 = 无状态（不工作）；本色环（白 / 金 / 青）= 输出（从这面相邻的机器 / 容器抽）；收细的蓝色小环 = 输入（送进这面相邻的容器）。\n· 扳手右键管道打开配置界面：逐面切换 无状态 / 输出 / 输入，点「过滤」设该面 9 格白名单；Shift+右键管道可直接开所点面的过滤。\n· 抽取规则：本模组机器只抽产出槽；熔炉类只有底面能抽产物；箱子等普通容器整箱可抽。\n· 不工作时先看环：红色 = 无状态；朝机器那面设「输出」，朝目标那面设「输入」。', "Three tiers: Logistics Pipe 1 unit/s, High-Speed 2/s, Ultra-Speed 3/s. 1 unit = 1 item or 200 mB fluid.\n- Ring color = face state: RED ring = none (idle); tier-colored ring (white/gold/cyan) = Output (extract from the machine/container on this face); tapered BLUE small ring = Input (insert into the container on this face).\n- Wrench right-click a pipe to open the config screen: cycle each face None / Out / In; 'Filter' opens the 9-slot whitelist of that face. Shift+right-click opens the filter of the clicked face directly.\n- Extraction: mod machines expose output slots only; furnaces can be extracted from the bottom face only; chests expose all slots.\n- If nothing moves, check the rings: red = none; set the machine side to Out and the target side to In."),
+    'guide.industry.p7.title': ('七、流体、农业与其它设备', '7. Fluids, Farming and More'),
+    'guide.industry.p7.body': ('· 泵：放在油湖上并接电，每 10 tick 抽 1 桶；接储罐或燃油发电机组。\n· 储罐：小 / 中 / 大三级；物流管道也能搬流体（每单位 200 mB）。\n· 2×2 自动农机：1 个核心 + 3 个机架，连通一整片农田后自动耕作；需要电。\n· 小家电（面包机、电烤箱、粉碎机）靠无线传能器供电，放在覆盖范围内即可；电灯通电即亮。\n· 铁船 / 动力铁船：动力铁船骑着右键用精炼油桶加油；铁船的桨用精炼油。\n· 自动化炼药台：选出目标药水，放入水瓶 / 材料与烈焰粉，自动批量酿造。', '- Pump: place on an oil lake, supply power, pumps 1 bucket per 10 ticks; feed tanks or the Fuel Generator.\n- Tanks: small / medium / large; logistics pipes also move fluids (200 mB per unit).\n- 2x2 Auto Farm: 1 core + 3 frames over farmland, works automatically; needs power.\n- Small appliances (bread maker, oven, crusher) run on wireless power within transmitter range; lamps light when powered.\n- Iron Boat / Powered Iron Boat: right-click the powered boat with a refined oil bucket to refuel; paddles use refined oil.\n- Auto Brewery: pick a target potion, insert water bottles / ingredients and blaze powder, brews in batches.'),
+    'guide.industry.p8.title': ('八、工具与常见问题', '8. Tools and Troubleshooting'),
+    'guide.industry.p8.body': ('· 扳手：右键管道 = 配置界面；Shift+右键管道 = 该面过滤；右键电能出口 = 查看大型内燃机结构；右键变压器 = 档位与输出面。\n· 万用表：右键电线 = 电网信息；右键机器 = 储电；右键储罐 = 流体；右键管道 = 各面模式。\n· 常见问题：\n① 大型内燃机不成立：检查是否只有 1 个进料口、1 个电能出口；热机单元是否低于进料口（不能低于）。\n② 管道不抽东西：看环的颜色，红环 = 无状态，用扳手配置界面设为输出 / 输入。\n③ 机器不工作：检查任意一面是否接到电（电线 / 蓄电器 / 发电机）；无线供电只覆盖传能器周围。\n把手册放快捷栏，随时右键翻阅。', '- Wrench: right-click pipe = config screen; Shift+right-click pipe = face filter; right-click Power Output = engine structure; right-click Transformer = tier and output face.\n- Multimeter: right-click wire = network info; machine = stored energy; tank = fluid; pipe = face modes.\n- FAQ:/n1) Large engine invalid: check there is exactly 1 inlet and 1 power output; check no heat unit is below the fuel inlet (not allowed).\n2) Pipe does not move items: look at the ring color; red = none, set Out/In in the wrench config screen.\n3) Machine idle: check some face touches power (wire / accumulator / generator); wireless power only covers the transmitter range.\nKeep this book in the hotbar and right-click anytime.'),
     'message.industry.no_space': ('空间不足，无法放置（需要把整台机器放下）', 'Not enough space to place the machine'),
 }
 for fn, idx in (("zh_cn.json", 0), ("en_us.json", 1)):
