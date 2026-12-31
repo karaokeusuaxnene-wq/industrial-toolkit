@@ -247,3 +247,23 @@ Minecraft 1.21.11（NeoForge 21.11.48）科技模组（modid `industry`）：能
 - 结构件（precision_fab_signal/brand/window/panel/service/port/base、digital_mining_port/panel/frame）**重新注册**：没有物品、不在创造栏、没有配方、没有战利品表（`noLootTable()`），只作为整机的一部分存在；模型/方块状态由 `tools/gen_struct_blocks.py` 生成。
 - 挖掘：`playerWillDestroy` 挂在核心与每种结构件上 —— 挖掉**任意一格**（核心或外壳）→ 由 `block/MachineStructures` 校验整机后把整台结构一并清除，并在被挖的位置掉出 **1 个对应的机器物品**（创造模式不掉；机器内物品照常掉出）。
 - 数字采矿机不再会挖自己的结构件（扫描时跳过 4 种数字采矿机方块）。能量改为机器自身任意面接入（EnergyEndpoint），单方块即可。
+
+---
+
+## 八、结构件代理供电与开界面（修复「只有一处能接电、接上电点不开机器」）
+
+- 问题根源：此前只有核心方块实体实现了 `EnergyEndpoint`，数字采矿机的机壳/发光面板/能量接口只是普通方块，**没有方块实体**，根本无法接电；而核心唯一露在外面的正面恰好又是开界面的点击面，电线贴上去后右键点到的是电线，机器点不开。
+- 修复：
+  - 新增 `block/MachinePartBlockEntity`（注册为 `machine_part` 方块实体类型，覆盖数字采矿机的 `port`/`panel`/`frame` 与精密制造台的 7 种外壳）。它只做代理：`energy/EnergyEndpointProxy.resolveEndpoint()` 解析到所属核心。
+  - 所有端点判定统一改走 `energy/EnergyEndpoints.of(be)`：电线网络 `EnergyNetwork`（结算 / 直推 / 直放）、`WireBlock` 六向连接外观、`TransformerBlockEntity` 输出直推、`MultimeterItem` 读数全部支持代理。同一台机器被多根电线/多格同时贴到时按核心端点对象去重，不会重复请求多份功率。
+  - **整机任意一格都能接电**：电线 / 蓄电器 / 发电机 / 变压器输出面贴在 27 格（精密制造台 24 格）任何一格的任意一面都有效。蓄电器直贴时核心按整机所有格子的六面相邻去重取电（`EnergyNetwork.pullFromStoragesAround`），同一台蓄电器只取一次、不超过其单 tick 放电功率。
+  - **右键任意一格都能打开核心界面**：`MachineStructures.openDigitalMenu / openFabMenu`，机壳、发光面板、能量接口都生效。
+  - 旧存档兼容：核心第一次 tick（或被右键时）调用 `MachineStructures.ensureDigitalParts / ensureFabParts`，用 `LevelChunk.getBlockEntity(pos, IMMEDIATE)` 给原本没有方块实体的结构件懒创建代理并绑定核心。
+- 已验证：`tools/build.py` 编译打包通过，`tools/launch_test.py` 冒烟启动到声音引擎无报错。
+
+---
+
+## 九、物品名修复 + C4 点燃后不下落
+
+- **物品名显示英文的原因**：这两台机器注册的是 BlockItem，物品名的翻译键是 `item.industry.digital_mining_machine` / `item.industry.precision_fab_controller`，而语言文件里只写了 `block.industry.*` 的键（物品键缺失 → 回退显示英文）。已在 `zh_cn.json` / `en_us.json` 与 `tools/gen_data.py` 的 EXTRA 中补齐两个物品键：数字采矿机 / 精密制造台。
+- **C4 点燃后不受重力**：`BombBlock` 新增 `noFall` 字段（`chemical_bomb=false`、`c4_bomb=true`），`BombBlock.prime` 转交给 `BombEntity.setNoFall`；`BombEntity.tick` 在 noFall 时每 tick 清零速度并 `setNoGravity(true)`，下面方块被挖空也停在原地（水流 / 爆炸冲击也不推走）；`NoFall` 已写入实体存档。化学炸弹保持与原版点燃 TNT 一样受重力下落。

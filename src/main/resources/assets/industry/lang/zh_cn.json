@@ -216,5 +216,7 @@
   "gui.industry.digital.filter": "筛选",
   "gui.industry.precision.status": "状态：%s",
   "jei.industry.precision_fab": "精密制造台",
-  "message.industry.no_space": "空间不足，无法放置（需要把整台机器放下）"
+  "message.industry.no_space": "空间不足，无法放置（需要把整台机器放下）",
+  "item.industry.digital_mining_machine": "数字采矿机",
+  "item.industry.precision_fab_controller": "精密制造台"
 }

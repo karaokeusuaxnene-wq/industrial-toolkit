@@ -216,5 +216,7 @@
   "gui.industry.digital.filter": "Filter",
   "gui.industry.precision.status": "Status: %s",
   "jei.industry.precision_fab": "Precision Fab",
-  "message.industry.no_space": "Not enough space to place the machine"
+  "message.industry.no_space": "Not enough space to place the machine",
+  "item.industry.digital_mining_machine": "Digital Mining Machine",
+  "item.industry.precision_fab_controller": "Precision Fab"
 }

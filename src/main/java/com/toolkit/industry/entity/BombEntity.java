@@ -8,10 +8,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 
 /** 可调爆炸威力的炸弹实体（原版 TNT 写死 4.0）。 */
 public class BombEntity extends PrimedTnt {
     private float power = 6.0f;
+    /** 点燃后不受重力下落（C4）：悬在点燃位置；false 时与原版点燃 TNT 一样受重力下落。 */
+    private boolean noFall = false;
 
     public BombEntity(EntityType<? extends BombEntity> type, Level level) {
         super(type, level);
@@ -23,6 +26,25 @@ public class BombEntity extends PrimedTnt {
 
     public float getPower() {
         return power;
+    }
+
+    public void setNoFall(boolean noFall) {
+        this.noFall = noFall;
+        this.setNoGravity(noFall);
+        if (noFall) this.setDeltaMovement(Vec3.ZERO);
+    }
+
+    public boolean isNoFall() {
+        return noFall;
+    }
+
+    @Override
+    public void tick() {
+        // 不受重力的炸弹：每 tick 清零速度，不再受水流推动 / 被爆炸冲击位移
+        if (noFall) {
+            this.setDeltaMovement(Vec3.ZERO);
+        }
+        super.tick();
     }
 
     @Override
@@ -44,11 +66,13 @@ public class BombEntity extends PrimedTnt {
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putFloat("Power", power);
+        output.putBoolean("NoFall", noFall);
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
         power = input.getFloatOr("Power", 6.0f);
+        setNoFall(input.getBooleanOr("NoFall", false));
     }
 }

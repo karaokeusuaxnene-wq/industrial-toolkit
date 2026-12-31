@@ -12,6 +12,7 @@ import com.toolkit.industry.block.FuelGeneratorBlockEntity;
 import com.toolkit.industry.block.PumpBlockEntity;
 import com.toolkit.industry.block.FuelInletBlockEntity;
 import com.toolkit.industry.block.LogisticsPipeBlockEntity;
+import com.toolkit.industry.block.MachinePartBlockEntity;
 import com.toolkit.industry.block.MiningMachineBlockEntity;
 import com.toolkit.industry.block.PowerOutputBlockEntity;
 import com.toolkit.industry.block.PrecisionFabBlockEntity;
@@ -73,6 +74,14 @@ public final class ModBlockEntities {
             BLOCK_ENTITIES.register("precision_fab_controller", () -> new BlockEntityType<>(PrecisionFabBlockEntity::new, ModBlocks.PRECISION_FAB_CONTROLLER.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DigitalMiningMachineBlockEntity>> DIGITAL_MINING_MACHINE =
             BLOCK_ENTITIES.register("digital_mining_machine", () -> new BlockEntityType<>(DigitalMiningMachineBlockEntity::new, ModBlocks.DIGITAL_MINING_MACHINE.get()));
+
+    /** 结构件代理方块实体：数字采矿机 3 种 + 精密制造台 7 种外壳；全部转发到各自核心。 */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MachinePartBlockEntity>> MACHINE_PART =
+            BLOCK_ENTITIES.register("machine_part", () -> new BlockEntityType<>(MachinePartBlockEntity::new,
+                    ModBlocks.DIGITAL_MINING_PORT.get(), ModBlocks.DIGITAL_MINING_PANEL.get(), ModBlocks.DIGITAL_MINING_FRAME.get(),
+                    ModBlocks.PRECISION_FAB_SIGNAL.get(), ModBlocks.PRECISION_FAB_BRAND.get(), ModBlocks.PRECISION_FAB_WINDOW.get(),
+                    ModBlocks.PRECISION_FAB_PANEL.get(), ModBlocks.PRECISION_FAB_SERVICE.get(), ModBlocks.PRECISION_FAB_PORT.get(),
+                    ModBlocks.PRECISION_FAB_BASE.get()));
 
     private ModBlockEntities() {
     }

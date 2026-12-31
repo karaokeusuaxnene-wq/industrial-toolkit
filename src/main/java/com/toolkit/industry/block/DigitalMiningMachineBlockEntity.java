@@ -42,7 +42,8 @@ import net.minecraft.world.level.storage.ValueOutput;
  * 数字采矿机（3×3×3 = 27 格多方块）核心：
  * 结构与采矿机相同的钻头 / 燃料 / 范围（X、Y 水平半径；Z 绝对高度区间）/ 启停 / 机内直燃 / 产出仓，
  * 额外多一个「筛选槽」：槽内放物品后只挖「用当前钻头挖掉后会掉落该物品」的方块（空 = 不筛选）。
- * 整机只有底面正中的 digital_mining_port（facing=down）能接电，电由 port 的端点代理转入核心。
+ * 整机 27 格（核心 / 机壳 / 发光面板 / 能量接口）任意一面都能接电：结构件挂代理方块实体，
+ * 经 EnergyEndpoints 解析后全部汇总到本核心；右键任意一格也都能打开本界面（见 MachineStructures）。
  */
 public class DigitalMiningMachineBlockEntity extends BlockEntity implements Container, MenuProvider, ContainerData, ItemPort, EnergyEndpoint {
     public static final int SLOT_DRILL = 0;
@@ -99,6 +100,8 @@ public class DigitalMiningMachineBlockEntity extends BlockEntity implements Cont
     private Item lastDrill = null;
     private boolean lastFilterEnabled = true;
     private boolean filterInit = false;
+    // 结构件代理方块实体是否已绑定（不存盘：读档后 tick 一次补齐）
+    private boolean partsLinked = false;
 
     public DigitalMiningMachineBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.DIGITAL_MINING_MACHINE.get(), pos, state);
@@ -292,6 +295,10 @@ public class DigitalMiningMachineBlockEntity extends BlockEntity implements Cont
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, DigitalMiningMachineBlockEntity be) {
         if (!(level instanceof ServerLevel serverLevel)) return;
+        if (!be.partsLinked) {
+            MachineStructures.ensureDigitalParts(serverLevel, pos);
+            be.partsLinked = true;
+        }
         boolean dirty = false;
         DrillItem.Tier drill = be.drillTier();
         if (drill == null) {
@@ -308,11 +315,11 @@ public class DigitalMiningMachineBlockEntity extends BlockEntity implements Cont
         float hardnessCap = drill.hardnessCap;
         int cap = IndustryConfig.DIGITAL_BUFFER.get();
         int maxInput = drill.maxPower;
-        // 直接贴着蓄电器时自己取电（电线/发电机的接入走 EnergyEndpoint）
+        // 直接贴着蓄电器时自己取电（整机 27 格任一格相邻的蓄电器都算；电线/发电机的接入走 EnergyEndpoint）
         long room0 = Math.max(0, (long) cap - be.energy);
         long req = Math.min(maxInput, room0);
         if (req > 0) {
-            long pulled = EnergyNetwork.pullFromStorages(level, pos, req);
+            long pulled = EnergyNetwork.pullFromStoragesAround(level, MachineStructures.digitalCells(pos, state), req);
             if (pulled > 0) {
                 be.energy += (int) Math.min(pulled, room0);
                 dirty = true;

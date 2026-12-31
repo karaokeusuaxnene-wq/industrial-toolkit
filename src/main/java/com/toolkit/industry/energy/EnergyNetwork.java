@@ -71,11 +71,13 @@ public final class EnergyNetwork {
                     continue;
                 }
                 BlockEntity be = level.getBlockEntity(n);
-                if (!(be instanceof EnergyEndpoint ep)) {
+                EnergyEndpoint ep = EnergyEndpoints.of(be);
+                if (ep == null) {
                     continue;
                 }
+                // 多方块结构件的代理方块实体会解析到同一个核心端点：按端点对象去重，避免一份机器被重复请求多份功率
                 if (ep instanceof EnergyEndpoint.Storage s) {
-                    storageMap.putIfAbsent(n, s);
+                    if (!storageMap.containsValue(s)) storageMap.put(n, s);
                 } else if (ep instanceof TransformerBlockEntity tf) {
                     if (tf.isOutputFace(wp)) {
                         generatorMap.putIfAbsent(n, tf);
@@ -83,9 +85,9 @@ public final class EnergyNetwork {
                         consumerMap.putIfAbsent(n, tf);
                     }
                 } else if (ep instanceof EnergyEndpoint.Generator g) {
-                    generatorMap.putIfAbsent(n, g);
+                    if (!generatorMap.containsValue(g)) generatorMap.put(n, g);
                 } else {
-                    consumerMap.putIfAbsent(n, ep);
+                    if (!consumerMap.containsValue(ep)) consumerMap.put(n, ep);
                 }
             }
         }
@@ -180,7 +182,9 @@ public final class EnergyNetwork {
             if (remaining <= 0) break;
             BlockPos np = pos.relative(d);
             BlockEntity be = level.getBlockEntity(np);
-            if (be == null || be instanceof WireBlockEntity || !(be instanceof EnergyEndpoint ep)) continue;
+            if (be == null || be instanceof WireBlockEntity) continue;
+            EnergyEndpoint ep = EnergyEndpoints.of(be);
+            if (ep == null) continue;
             long want;
             if (ep instanceof EnergyEndpoint.Storage s) {
                 want = s.requestCharge();
@@ -209,7 +213,8 @@ public final class EnergyNetwork {
         for (Direction d : Direction.values()) {
             if (remaining <= 0) break;
             BlockEntity be = level.getBlockEntity(pos.relative(d));
-            if (!(be instanceof EnergyEndpoint ep)) continue;
+            EnergyEndpoint ep = EnergyEndpoints.of(be);
+            if (ep == null) continue;
             if (ep instanceof TransformerBlockEntity tf) {
                 if (tf.isOutputFace(pos)) continue;
             } else if (ep instanceof EnergyEndpoint.Storage || ep instanceof EnergyEndpoint.Generator) {
@@ -240,6 +245,31 @@ public final class EnergyNetwork {
             got += out;
         }
         return got;
+    }
+
+    /**
+     * 用电器从一整片多方块结构（所有格子的六面相邻）的蓄电器取电；
+     * 同一台蓄电器会被多格贴到也只取一次（上限为它单 tick 的放电功率）。
+     */
+    public static long pullFromStoragesAround(net.minecraft.world.level.Level level, List<BlockPos> cells, long maxIn) {
+        if (level == null || maxIn <= 0) return 0;
+        long remaining = maxIn;
+        java.util.Set<BlockPos> seen = new java.util.HashSet<>();
+        for (BlockPos p : cells) {
+            if (remaining <= 0) break;
+            for (Direction d : Direction.values()) {
+                if (remaining <= 0) break;
+                BlockPos sp = p.relative(d);
+                if (!seen.add(sp)) continue;
+                BlockEntity be = level.getBlockEntity(sp);
+                if (!(be instanceof EnergyEndpoint.Storage s)) continue;
+                long want = Math.min(s.requestDischarge(), remaining);
+                if (want <= 0) continue;
+                long out = s.discharge(want);
+                remaining -= out;
+            }
+        }
+        return maxIn - remaining;
     }
 
     /** 电线网络汇总信息，供万用表显示。 */

@@ -40,7 +40,8 @@ public class MultimeterItem extends Item {
             player.displayClientMessage(Component.literal(msg), false);
             return InteractionResult.SUCCESS;
         }
-        if (be instanceof EnergyEndpoint ep) {
+        EnergyEndpoint ep = com.toolkit.industry.energy.EnergyEndpoints.of(be);
+        if (ep != null) {
             player.displayClientMessage(Component.literal(String.format(Locale.ROOT, "[Energy] %d / %d EU", ep.getEnergyStored(), ep.getMaxEnergyStored())), false);
             return InteractionResult.SUCCESS;
         }

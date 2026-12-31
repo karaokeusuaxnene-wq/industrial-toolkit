@@ -90,6 +90,8 @@ public class PrecisionFabBlockEntity extends BlockEntity implements Container, M
     public int progress;
     public int currentRecipe = -1;
     public int status = STATUS_IDLE;
+    // 结构件代理方块实体是否已绑定（不存盘：读档后 tick 一次补齐）
+    private boolean partsLinked = false;
 
     public PrecisionFabBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.PRECISION_FAB_CONTROLLER.get(), pos, state);
@@ -128,12 +130,16 @@ public class PrecisionFabBlockEntity extends BlockEntity implements Container, M
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, PrecisionFabBlockEntity be) {
         if (!(level instanceof ServerLevel sl)) return;
+        if (!be.partsLinked) {
+            MachineStructures.ensureFabParts(sl, pos);
+            be.partsLinked = true;
+        }
         boolean dirty = false;
-        // 直接贴着蓄电器的情形：自己从相邻蓄电器取电（电线/发电机接入走 EnergyEndpoint）
+        // 直接贴着蓄电器的情形：自己从相邻蓄电器取电（整机 24 格任一格相邻都算；电线/发电机接入走 EnergyEndpoint）
         int cap0 = IndustryConfig.PRECISION_BUFFER.get();
         long room = Math.min(IndustryConfig.PRECISION_POWER.get(), Math.max(0, (long) cap0 - be.energy));
         if (room > 0) {
-            long pulled = EnergyNetwork.pullFromStorages(level, pos, room);
+            long pulled = EnergyNetwork.pullFromStoragesAround(level, MachineStructures.fabCells(pos, state), room);
             if (pulled > 0) {
                 be.energy += (int) Math.min(pulled, room);
                 dirty = true;

@@ -24,17 +24,20 @@ public class BombBlock extends Block {
     public final float power;
     public final int fuse;
     public final boolean waterproof;
+    /** 点燃后不受重力下落：下面被挖空也停在原地（C4 = true；化学炸弹 = false，像原版点燃的 TNT 一样下落）。 */
+    public final boolean noFall;
 
-    public BombBlock(float power, int fuse, boolean waterproof, Properties properties) {
+    public BombBlock(float power, int fuse, boolean waterproof, boolean noFall, Properties properties) {
         super(properties);
         this.power = power;
         this.fuse = fuse;
         this.waterproof = waterproof;
+        this.noFall = noFall;
     }
 
     @Override
     protected MapCodec<? extends Block> codec() {
-        return simpleCodec(p -> new BombBlock(power, fuse, waterproof, p));
+        return simpleCodec(p -> new BombBlock(power, fuse, waterproof, noFall, p));
     }
 
     @Override
@@ -59,6 +62,7 @@ public class BombBlock extends Block {
         bomb.setBlockState(state);
         bomb.setFuse(fuseTicks);
         bomb.setPower(p);
+        bomb.setNoFall(state.getBlock() instanceof BombBlock b && b.noFall);
         level.addFreshEntity(bomb);
     }
 

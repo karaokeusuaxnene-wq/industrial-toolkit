@@ -1,18 +1,25 @@
 package com.toolkit.industry.block;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.toolkit.industry.ModBlocks;
 import com.toolkit.industry.ModItems;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Containers;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 
 /**
  * 两台「单个物品 → 一次摆出整台大机器」的结构模板与拆装：
@@ -100,6 +107,7 @@ public final class MachineStructures {
         BlockPos corePos = cell(anchor, facing, 0, 0, 0);
         level.setBlock(corePos, ModBlocks.PRECISION_FAB_CONTROLLER.get().defaultBlockState()
                 .setValue(HorizontalDirectionalBlock.FACING, facing), 3);
+        if (level instanceof ServerLevel sl) ensureFabParts(sl, corePos);
         return true;
     }
 
@@ -199,6 +207,7 @@ public final class MachineStructures {
         BlockPos corePos = cell(anchor, facing, 0, 0, 0);
         level.setBlock(corePos, ModBlocks.DIGITAL_MINING_MACHINE.get().defaultBlockState()
                 .setValue(HorizontalDirectionalBlock.FACING, facing), 3);
+        if (level instanceof ServerLevel sl) ensureDigitalParts(sl, corePos);
         return true;
     }
 
@@ -264,5 +273,112 @@ public final class MachineStructures {
         if (dropItem) {
             Block.popResource(level, dropPos, new ItemStack(ModItems.DIGITAL_MINING_MACHINE.get()));
         }
+    }
+
+    // ================= 结构件代理（能量 / 开界面） =================
+
+    /** 数字采矿机整机 27 格的坐标（含核心），按 底座 y-1..y+1、前到后、左到右 顺序。 */
+    public static List<BlockPos> digitalCells(BlockPos corePos, BlockState coreState) {
+        Direction facing = coreState.getValue(HorizontalDirectionalBlock.FACING);
+        BlockPos anchor = corePos.below();
+        List<BlockPos> cells = new ArrayList<>(27);
+        for (int dy = -1; dy <= 1; dy++) {
+            for (int dz = -2; dz <= 0; dz++) {
+                for (int dx = -1; dx <= 1; dx++) {
+                    cells.add(cell(anchor, facing, dy, dx, dz));
+                }
+            }
+        }
+        return cells;
+    }
+
+    /** 精密制造台整机 24 格的坐标（含核心）。 */
+    public static List<BlockPos> fabCells(BlockPos corePos, BlockState coreState) {
+        Direction facing = coreState.getValue(HorizontalDirectionalBlock.FACING);
+        BlockPos anchor = corePos.below();
+        List<BlockPos> cells = new ArrayList<>(24);
+        for (int dy = -1; dy <= 1; dy++) {
+            for (int dz = 0; dz >= -1; dz--) {
+                for (int dx = 0; dx <= 3; dx++) {
+                    cells.add(cell(anchor, facing, dy, dx, dz));
+                }
+            }
+        }
+        return cells;
+    }
+
+    /**
+     * 给数字采矿机 26 个结构件补齐 / 刷新代理方块实体并绑定核心。
+     * 新放置时 setBlock 会自动创建；旧存档里原本没有方块实体的结构件在这里懒创建（IMMEDIATE）。
+     */
+    public static void ensureDigitalParts(ServerLevel level, BlockPos corePos) {
+        BlockState cs = level.getBlockState(corePos);
+        if (!(cs.getBlock() instanceof DigitalMiningMachineBlock)) return;
+        Direction facing = cs.getValue(HorizontalDirectionalBlock.FACING);
+        BlockPos anchor = corePos.below();
+        for (int dy = -1; dy <= 1; dy++) {
+            for (int dz = -2; dz <= 0; dz++) {
+                for (int dx = -1; dx <= 1; dx++) {
+                    if (dy == 0 && dx == 0 && dz == 0) continue;
+                    BlockPos p = cell(anchor, facing, dy, dx, dz);
+                    Block b = level.getBlockState(p).getBlock();
+                    if (!(b instanceof DigitalMiningPortBlock) && !(b instanceof DigitalMiningPanelBlock)
+                            && !(b instanceof DigitalMiningFrameBlock)) {
+                        continue;
+                    }
+                    BlockEntity be = level.getChunkAt(p).getBlockEntity(p, LevelChunk.EntityCreationType.IMMEDIATE);
+                    if (be instanceof MachinePartBlockEntity part) part.linkCore(corePos);
+                }
+            }
+        }
+    }
+
+    /** 给精密制造台 23 个外壳补齐 / 刷新代理方块实体并绑定核心。 */
+    public static void ensureFabParts(ServerLevel level, BlockPos corePos) {
+        BlockState cs = level.getBlockState(corePos);
+        if (!(cs.getBlock() instanceof PrecisionFabControllerBlock)) return;
+        Direction facing = cs.getValue(HorizontalDirectionalBlock.FACING);
+        BlockPos anchor = corePos.below();
+        for (int dy = -1; dy <= 1; dy++) {
+            for (int dz = 0; dz >= -1; dz--) {
+                for (int dx = 0; dx <= 3; dx++) {
+                    if (dy == 0 && dx == 0 && dz == 0) continue;
+                    BlockPos p = cell(anchor, facing, dy, dx, dz);
+                    if (!(level.getBlockState(p).getBlock() instanceof FacingBlock)) continue;
+                    BlockEntity be = level.getChunkAt(p).getBlockEntity(p, LevelChunk.EntityCreationType.IMMEDIATE);
+                    if (be instanceof MachinePartBlockEntity part) part.linkCore(corePos);
+                }
+            }
+        }
+    }
+
+    /** 右键数字采矿机任意一格（核心 / 机壳 / 面板 / 接口）都打开核心界面。 */
+    public static void openDigitalMenu(Level level, BlockPos pos, Player player) {
+        if (level.isClientSide() || !(player instanceof ServerPlayer sp)) return;
+        BlockPos core = coreNear(level, pos, false);
+        if (core != null && level.getBlockEntity(core) instanceof DigitalMiningMachineBlockEntity be) {
+            sp.openMenu(be);
+        }
+    }
+
+    /** 右键精密制造台任意一格都打开核心界面。 */
+    public static void openFabMenu(Level level, BlockPos pos, Player player) {
+        if (level.isClientSide() || !(player instanceof ServerPlayer sp)) return;
+        BlockPos core = coreNear(level, pos, true);
+        if (core != null && level.getBlockEntity(core) instanceof PrecisionFabBlockEntity be) {
+            sp.openMenu(be);
+        }
+    }
+
+    private static BlockPos coreNear(Level level, BlockPos pos, boolean fab) {
+        if (level.getBlockEntity(pos) instanceof MachinePartBlockEntity part) {
+            BlockPos c = part.getLinkedCore();
+            if (c != null) {
+                Block b = level.getBlockState(c).getBlock();
+                if (fab ? b instanceof PrecisionFabControllerBlock : b instanceof DigitalMiningMachineBlock) return c;
+            }
+        }
+        if (level instanceof ServerLevel sl) return fab ? findFabCore(sl, pos) : findDigitalCore(sl, pos);
+        return null;
     }
 }

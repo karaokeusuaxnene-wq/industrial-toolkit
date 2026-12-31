@@ -105,8 +105,12 @@ public class TransformerBlockEntity extends BlockEntity implements EnergyEndpoin
             return;
         }
         TransformerTier t = be.tier();
+        EnergyEndpoint ep = EnergyEndpoints.of(tbe);
+        if (ep == null) {
+            return;
+        }
         // 输出面直接贴设备/蓄电器：直接推送（不经电线，不扣电线损耗）
-        if (tbe instanceof EnergyEndpoint.Storage s) {
+        if (ep instanceof EnergyEndpoint.Storage s) {
             long want = Math.min(s.requestCharge(), Math.min(t.rate, be.micro / 1000L));
             if (want > 0) {
                 long got = s.acceptCharge(want);
@@ -116,7 +120,7 @@ public class TransformerBlockEntity extends BlockEntity implements EnergyEndpoin
                     be.setChanged();
                 }
             }
-        } else if (tbe instanceof EnergyEndpoint ep && !(tbe instanceof EnergyEndpoint.Generator) && !(tbe instanceof TransformerBlockEntity)) {
+        } else if (!(ep instanceof EnergyEndpoint.Generator) && !(ep instanceof TransformerBlockEntity)) {
             long want = Math.min(ep.getPullRequest(), Math.min(t.rate, be.micro / 1000L));
             if (want > 0) {
                 long got = ep.acceptEnergy(want);

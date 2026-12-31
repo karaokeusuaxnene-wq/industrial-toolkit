@@ -10,21 +10,26 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * 数字采矿机机壳（结构件）：按上下邻居自动切换三种外观（layer=bottom/mid/top）。
+ * 挂代理方块实体 {@link MachinePartBlockEntity}：任意一格机壳都能接电、也能右键打开核心界面。
  * 挖掉任意一格机壳 → 整台机器（27 格）一起消失并掉出「数字采矿机」单个物品。
  */
-public class DigitalMiningFrameBlock extends Block {
+public class DigitalMiningFrameBlock extends Block implements EntityBlock {
     public enum Layer implements StringRepresentable {
         BOTTOM, MID, TOP;
 
@@ -75,6 +80,17 @@ public class DigitalMiningFrameBlock extends Block {
             if (want != state.getValue(LAYER)) return state.setValue(LAYER, want);
         }
         return state;
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        MachineStructures.openDigitalMenu(level, pos, player);
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new MachinePartBlockEntity(pos, state);
     }
 
     @Override

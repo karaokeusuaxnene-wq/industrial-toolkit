@@ -382,6 +382,9 @@ EXTRA = {
     'item.industry.high_purity_silicon': ('高纯硅', 'High-Purity Silicon'),
     'item.industry.electronic_component': ('电子元件', 'Electronic Component'),
     'item.industry.processor': ('处理器', 'Processor'),
+    # 这两台机器的物品名走的也是 item.industry.* 键，缺了会回退成英文
+    'item.industry.digital_mining_machine': ('数字采矿机', 'Digital Mining Machine'),
+    'item.industry.precision_fab_controller': ('精密制造台', 'Precision Fab'),
     'container.industry.digital_mining_machine': ('数字采矿机', 'Digital Mining Machine'),
     'container.industry.precision_fab': ('精密制造台', 'Precision Fab'),
     'gui.industry.status.structure': ('结构不完整', 'Incomplete structure'),

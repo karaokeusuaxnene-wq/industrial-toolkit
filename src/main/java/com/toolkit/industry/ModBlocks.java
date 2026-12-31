@@ -87,9 +87,9 @@ public final class ModBlocks {
             ElectricLampBlock::new, props -> props.strength(2.5F).sound(SoundType.GLASS).requiresCorrectToolForDrops().lightLevel(s -> s.getValue(ElectricLampBlock.LIT) ? 15 : 0));
 
     public static final DeferredBlock<BombBlock> CHEMICAL_BOMB = BLOCKS.registerBlock("chemical_bomb",
-            props -> new BombBlock(6.0F, 80, false, props), props -> props.strength(0.0F).sound(SoundType.GRASS));
+            props -> new BombBlock(6.0F, 80, false, false, props), props -> props.strength(0.0F).sound(SoundType.GRASS));
     public static final DeferredBlock<BombBlock> C4_BOMB = BLOCKS.registerBlock("c4_bomb",
-            props -> new BombBlock(10.0F, 60, true, props), props -> props.strength(0.0F).sound(SoundType.GRASS));
+            props -> new BombBlock(10.0F, 60, true, true, props), props -> props.strength(0.0F).sound(SoundType.GRASS));
 
     public static final DeferredBlock<CreativeEnergyBlock> CREATIVE_ENERGY = BLOCKS.registerBlock("creative_energy",
             CreativeEnergyBlock::new, props -> props.strength(-1.0F, 3600000.0F).sound(SoundType.METAL));

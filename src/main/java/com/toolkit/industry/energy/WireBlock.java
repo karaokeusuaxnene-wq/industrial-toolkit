@@ -56,7 +56,7 @@ public class WireBlock extends Block implements EntityBlock {
         if (neighborState.getBlock() instanceof WireBlock) {
             return WireConnection.WIRE;
         }
-        if (level != null && level.getBlockEntity(neighborPos) instanceof EnergyEndpoint) {
+        if (level != null && EnergyEndpoints.of(level.getBlockEntity(neighborPos)) != null) {
             return WireConnection.MACHINE;
         }
         return WireConnection.NONE;
