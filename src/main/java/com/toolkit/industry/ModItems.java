@@ -123,19 +123,9 @@ public final class ModItems {
     public static final DeferredItem<Item> ELECTRONIC_COMPONENT = reg("electronic_component", Item::new, p -> p);
     public static final DeferredItem<Item> PROCESSOR = reg("processor", Item::new, p -> p);
 
-    // ---------------- v1.2 数字采矿机 / 精密制造台 方块物品 ----------------
+    // ---------------- v1.2 数字采矿机 / 精密制造台 方块物品（单物品，放置即整机） ----------------
     public static final DeferredItem<BlockItem> DIGITAL_MINING_MACHINE = block(ModBlocks.DIGITAL_MINING_MACHINE);
-    public static final DeferredItem<BlockItem> DIGITAL_MINING_PORT = block(ModBlocks.DIGITAL_MINING_PORT);
-    public static final DeferredItem<BlockItem> DIGITAL_MINING_PANEL = block(ModBlocks.DIGITAL_MINING_PANEL);
-    public static final DeferredItem<BlockItem> DIGITAL_MINING_FRAME = block(ModBlocks.DIGITAL_MINING_FRAME);
     public static final DeferredItem<BlockItem> PRECISION_FAB_CONTROLLER = block(ModBlocks.PRECISION_FAB_CONTROLLER);
-    public static final DeferredItem<BlockItem> PRECISION_FAB_PORT = block(ModBlocks.PRECISION_FAB_PORT);
-    public static final DeferredItem<BlockItem> PRECISION_FAB_SIGNAL = block(ModBlocks.PRECISION_FAB_SIGNAL);
-    public static final DeferredItem<BlockItem> PRECISION_FAB_BRAND = block(ModBlocks.PRECISION_FAB_BRAND);
-    public static final DeferredItem<BlockItem> PRECISION_FAB_WINDOW = block(ModBlocks.PRECISION_FAB_WINDOW);
-    public static final DeferredItem<BlockItem> PRECISION_FAB_PANEL = block(ModBlocks.PRECISION_FAB_PANEL);
-    public static final DeferredItem<BlockItem> PRECISION_FAB_SERVICE = block(ModBlocks.PRECISION_FAB_SERVICE);
-    public static final DeferredItem<BlockItem> PRECISION_FAB_BASE = block(ModBlocks.PRECISION_FAB_BASE);
 
     private ModItems() {
     }

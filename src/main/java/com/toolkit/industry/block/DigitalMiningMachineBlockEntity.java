@@ -7,12 +7,13 @@ import java.util.Map;
 
 import com.toolkit.industry.IndustryConfig;
 import com.toolkit.industry.ModBlockEntities;
+import com.toolkit.industry.energy.EnergyEndpoint;
+import com.toolkit.industry.energy.EnergyNetwork;
 import com.toolkit.industry.energy.ItemPort;
 import com.toolkit.industry.item.DrillItem;
 import com.toolkit.industry.menu.DigitalMiningMachineMenu;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.Registries;
@@ -32,7 +33,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -44,7 +44,7 @@ import net.minecraft.world.level.storage.ValueOutput;
  * 额外多一个「筛选槽」：槽内放物品后只挖「用当前钻头挖掉后会掉落该物品」的方块（空 = 不筛选）。
  * 整机只有底面正中的 digital_mining_port（facing=down）能接电，电由 port 的端点代理转入核心。
  */
-public class DigitalMiningMachineBlockEntity extends BlockEntity implements Container, MenuProvider, ContainerData, ItemPort {
+public class DigitalMiningMachineBlockEntity extends BlockEntity implements Container, MenuProvider, ContainerData, ItemPort, EnergyEndpoint {
     public static final int SLOT_DRILL = 0;
     public static final int SLOT_FUEL = 1;
     public static final int SLOT_FILTER = 2;
@@ -85,7 +85,6 @@ public class DigitalMiningMachineBlockEntity extends BlockEntity implements Cont
     public int zMax;
     public boolean enabled = true;
     public boolean filterEnabled = true;
-    public boolean structureOk = false;
     public long cursor;
     public BlockPos target;
     public double work;
@@ -105,39 +104,6 @@ public class DigitalMiningMachineBlockEntity extends BlockEntity implements Cont
         super(ModBlockEntities.DIGITAL_MINING_MACHINE.get(), pos, state);
         this.zMin = pos.getY();
         this.zMax = pos.getY();
-    }
-
-    // ---------------- 结构校验 ----------------
-
-    /** 以核心（facing 朝外）为基准核对 3×3×3：核心 1 + 能量接口 1（底层正中朝下）+ 发光面板 4 + 机壳 21。 */
-    public static boolean structureValid(Level level, BlockPos corePos, BlockState coreState) {
-        if (!(coreState.getBlock() instanceof DigitalMiningMachineBlock)) return false;
-        Direction facing = coreState.getValue(HorizontalDirectionalBlock.FACING);
-        Direction right = facing.getCounterClockWise();
-        for (int dy = -1; dy <= 1; dy++) {
-            for (int dz = -2; dz <= 0; dz++) {
-                for (int dx = -1; dx <= 1; dx++) {
-                    if (dy == 0 && dx == 0 && dz == 0) continue;
-                    BlockPos p = corePos.offset(right.getStepX() * dx + facing.getStepX() * dz, dy, right.getStepZ() * dx + facing.getStepZ() * dz);
-                    BlockState st = level.getBlockState(p);
-                    if (dy == -1 && dx == 0 && dz == -1) {
-                        if (!(st.getBlock() instanceof DigitalMiningPortBlock)) return false;
-                        if (st.getValue(DigitalMiningPortBlock.FACING) != Direction.DOWN) return false;
-                    } else if (isPanelCell(dy, dx, dz)) {
-                        if (!(st.getBlock() instanceof DigitalMiningPanelBlock)) return false;
-                    } else {
-                        if (!(st.getBlock() instanceof DigitalMiningFrameBlock)) return false;
-                    }
-                }
-            }
-        }
-        return true;
-    }
-
-    private static boolean isPanelCell(int dy, int dx, int dz) {
-        return (dy == 0 && dz == -1 && (dx == -1 || dx == 1))
-                || (dy == 0 && dx == 0 && dz == -2)
-                || (dy == 1 && dx == 0 && dz == 0);
     }
 
     // ---------------- 参数 ----------------
@@ -214,8 +180,7 @@ public class DigitalMiningMachineBlockEntity extends BlockEntity implements Cont
     private static boolean minable(Level level, BlockPos p, BlockState st, DrillItem.Tier drill) {
         if (st.isAir() || st.liquid() || st.hasBlockEntity()) return false;
         Block b = st.getBlock();
-        if (b instanceof DigitalMiningMachineBlock || b instanceof DigitalMiningFrameBlock
-                || b instanceof DigitalMiningPanelBlock || b instanceof DigitalMiningPortBlock) {
+        if (b instanceof DigitalMiningMachineBlock) {
             return false;
         }
         float h = st.getDestroySpeed(level, p);
@@ -239,17 +204,29 @@ public class DigitalMiningMachineBlockEntity extends BlockEntity implements Cont
         return true;
     }
 
-    // ---------------- 能量（由 port 代理） ----------------
+    // ---------------- EnergyEndpoint（单方块：任意面贴电线/蓄电器/发电机都可供电） ----------------
 
-    public long requestEnergy() {
-        if (!structureOk || !enabled) return 0;
+    @Override
+    public long getEnergyStored() {
+        return energy;
+    }
+
+    @Override
+    public long getMaxEnergyStored() {
+        return IndustryConfig.DIGITAL_BUFFER.get();
+    }
+
+    @Override
+    public long getPullRequest() {
+        if (!enabled) return 0;
         DrillItem.Tier drill = drillTier();
         if (drill == null) return 0;
         int cap = IndustryConfig.DIGITAL_BUFFER.get();
         return Math.max(0, Math.min(drill.maxPower, cap - energy));
     }
 
-    public long acceptEnergyFromPort(long amount) {
+    @Override
+    public long acceptEnergy(long amount) {
         int cap = IndustryConfig.DIGITAL_BUFFER.get();
         long got = Math.min(Math.max(0, amount), Math.max(0, cap - energy));
         if (got > 0) {
@@ -315,39 +292,36 @@ public class DigitalMiningMachineBlockEntity extends BlockEntity implements Cont
     public static void serverTick(Level level, BlockPos pos, BlockState state, DigitalMiningMachineBlockEntity be) {
         if (!(level instanceof ServerLevel serverLevel)) return;
         boolean dirty = false;
-        boolean ok = structureValid(serverLevel, pos, state);
-        if (be.structureOk != ok) {
-            be.structureOk = ok;
-            dirty = true;
-        }
-        if (!ok) {
-            be.status = STATUS_STRUCTURE;
-            be.target = null;
-            if (dirty) be.setChanged();
-            return;
-        }
         DrillItem.Tier drill = be.drillTier();
         if (drill == null) {
             be.status = STATUS_NO_DRILL;
             be.target = null;
-            if (dirty) be.setChanged();
             return;
         }
         if (!be.enabled) {
             be.status = STATUS_STOPPED;
             be.target = null;
             be.work = 0;
-            if (dirty) be.setChanged();
             return;
+        }
+        float hardnessCap = drill.hardnessCap;
+        int cap = IndustryConfig.DIGITAL_BUFFER.get();
+        int maxInput = drill.maxPower;
+        // 直接贴着蓄电器时自己取电（电线/发电机的接入走 EnergyEndpoint）
+        long room0 = Math.max(0, (long) cap - be.energy);
+        long req = Math.min(maxInput, room0);
+        if (req > 0) {
+            long pulled = EnergyNetwork.pullFromStorages(level, pos, req);
+            if (pulled > 0) {
+                be.energy += (int) Math.min(pulled, room0);
+                dirty = true;
+            }
         }
         if (serverLevel.hasNeighborSignal(pos)) {
             be.status = STATUS_REDSTONE;
             if (dirty) be.setChanged();
             return;
         }
-        float hardnessCap = drill.hardnessCap;
-        int cap = IndustryConfig.DIGITAL_BUFFER.get();
-        int maxInput = drill.maxPower;
 
         // 机内直燃（低效）
         double eff = IndustryConfig.MINING_INTERNAL_EFFICIENCY.get();
@@ -579,7 +553,7 @@ public class DigitalMiningMachineBlockEntity extends BlockEntity implements Cont
             case DATA_STATUS -> status;
             case DATA_WORK_PCT -> target != null ? (int) Math.min(100.0, work * 100.0 / Math.max(1, lastCost)) : 0;
             case DATA_RUNNING -> enabled ? 1 : 0;
-            case DATA_STRUCTURE_OK -> structureOk ? 1 : 0;
+            case DATA_STRUCTURE_OK -> 1;
             default -> 0;
         };
     }
@@ -595,7 +569,6 @@ public class DigitalMiningMachineBlockEntity extends BlockEntity implements Cont
             case DATA_MINED -> blocksMined = value;
             case DATA_STATUS -> status = value;
             case DATA_RUNNING -> enabled = value != 0;
-            case DATA_STRUCTURE_OK -> structureOk = value != 0;
             default -> {
             }
         }

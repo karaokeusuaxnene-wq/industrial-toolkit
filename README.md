@@ -210,3 +210,29 @@ Minecraft 1.21.11（NeoForge 21.11.48）科技模组（modid `industry`）：能
 ### 备注
 - v1.4 `holo_core_*`（全息核心机）目前只有美术资源，没有功能定义/配方/界面，本轮未注册。
 - 旧的 `precision_table`（单格精密加工台）资源与 `precision_table.png` 仍保留在资源目录但未注册，由 `precision_fab` 取代。
+
+
+---
+
+## 六、22:15 修订：精密制造台 / 数字采矿机 改为单方块机器，补工具拓展配方
+
+- **单方块化**：删掉多方块结构与全部外壳方块（`precision_fab_signal/brand/window/panel/service/port/base`、`digital_mining_port/panel/frame` 不再注册、不再有物品与配方）。
+  - `precision_fab_controller`（物品名「精密制造台」）= 整台机器：放置 1 个方块即可，右键开 176×166 界面（4 输入 + 3 输出 + 能量条 + 进度箭头 + 状态行）；10 W、缓存 4000 EU；**任意面**贴电线/蓄电器/发电机都能供电（直接实现 EnergyEndpoint + 邻接蓄电器取电）。
+  - `digital_mining_machine`（物品名「数字采矿机」）= 整台机器：放置 1 个方块即可，右键开 200×244 界面（四条范围滑条 + 钻头/燃料/筛选槽 + 开始/停止按钮 + 27 格产出仓）；**任意面**接电即可；功能与原采矿机一致 + 筛选槽（只挖「用当前钻头挖掉后会掉落该物品」的方块）。缓存 8000 EU。
+  - 合成：精密制造台 = `ICI/GRG/ICI`（I 铁锭、C 电子元件、G 玻璃、R 红石块）；数字采矿机 = 处理器 + 采矿机（无序）。
+- **工具拓展 (toolexpansion) 补配方**：`tools/add_toolexpansion_recipes.py` 往 `mods/toolexpansion-1.0.0.jar` 写入 77 条无序配方（原 jar 备份为 `toolexpansion-1.0.0.jar.orig`）：某一档的复合工具 = 该档对应原版单工具拼合，例如
+  `木镐斧 = 木镐 + 木斧`、`铜镐尖斧 = 铜镐 + 铜斧 + 铜锄`、`下界合金镐斧铲锄 = 下界合金镐 + 斧 + 铲 + 锄`（档位：wood→木、stone→石、copper→铜、iron→铁、gold→金、diamond→钻石、netherite→下界合金）。
+- 更多装备 (moreequipment) 的黑曜石/强化黑曜石四件套与强化黑曜石锭原本就有 9 条配方，未改动。
+
+
+---
+
+## 六、22:15 修订：精密制造台 / 数字采矿机 改为单方块机器，补工具拓展配方
+
+- **单方块化**：删掉多方块结构与全部外壳方块（`precision_fab_signal/brand/window/panel/service/port/base`、`digital_mining_port/panel/frame` 不再注册、不再有物品与配方）。
+  - `precision_fab_controller`（物品名「精密制造台」）= 整台机器：放置 1 个方块即可，右键开 176×166 界面（4 输入 + 3 输出 + 能量条 + 进度箭头 + 状态行）；10 W、缓存 4000 EU；**任意面**贴电线/蓄电器/发电机都能供电（直接实现 EnergyEndpoint + 邻接蓄电器取电）。
+  - `digital_mining_machine`（物品名「数字采矿机」）= 整台机器：放置 1 个方块即可，右键开 200×244 界面（四条范围滑条 + 钻头/燃料/筛选槽 + 开始/停止按钮 + 27 格产出仓）；**任意面**接电即可；功能与原采矿机一致 + 筛选槽（只挖「用当前钻头挖掉后会掉落该物品」的方块）。缓存 8000 EU。
+  - 合成：精密制造台 = `ICI/GRG/ICI`（I 铁锭、C 电子元件、G 玻璃、R 红石块）；数字采矿机 = 处理器 + 采矿机（无序）。
+- **工具拓展 (toolexpansion) 补配方**：`tools/add_toolexpansion_recipes.py` 往 `mods/toolexpansion-1.0.0.jar` 写入 77 条无序配方（原 jar 备份为 `toolexpansion-1.0.0.jar.orig`）：某一档的复合工具 = 该档对应原版单工具拼合，例如
+  `木镐斧 = 木镐 + 木斧`、`铜镐尖斧 = 铜镐 + 铜斧 + 铜锄`、`下界合金镐斧铲锄 = 下界合金镐 + 斧 + 铲 + 锄`（档位：wood→木、stone→石、copper→铜、iron→铁、gold→金、diamond→钻石、netherite→下界合金）。
+- 更多装备 (moreequipment) 的黑曜石/强化黑曜石四件套与强化黑曜石锭原本就有 9 条配方，未改动。

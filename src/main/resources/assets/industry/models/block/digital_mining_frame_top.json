@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/cube_bottom_top",
-  "textures": {
-    "top": "industry:block/digital_mining_vent_top",
-    "bottom": "industry:block/digital_mining_frame",
-    "side": "industry:block/digital_mining_frame"
-  }
-}

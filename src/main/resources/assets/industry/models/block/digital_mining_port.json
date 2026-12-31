@@ -1,9 +1,0 @@
-{
-  "parent": "minecraft:block/orientable_with_bottom",
-  "textures": {
-    "top": "industry:block/digital_mining_frame",
-    "bottom": "industry:block/digital_mining_plate",
-    "side": "industry:block/digital_mining_frame",
-    "front": "industry:block/digital_mining_port_front"
-  }
-}

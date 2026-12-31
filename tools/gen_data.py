@@ -132,20 +132,10 @@ wjson(os.path.join(DATA, NS, "recipe", "high_purity_silicon_from_blasting.json")
     "ingredient": MC + "glass", "result": {"id": NS + ":high_purity_silicon"},
 })
 shapeless("electronic_component", [NS + ":high_purity_silicon", MC + "iron_ingot"], "electronic_component")
-# 数字采矿机（核心 = 处理器 + 采矿机；机壳 / 接口 / 面板）
+# 数字采矿机（单物品：处理器 + 采矿机）
 shapeless("digital_mining_machine", [NS + ":processor", NS + ":mining_machine"], "digital_mining_machine")
-shapeless("digital_mining_frame", [MC + "iron_ingot", MC + "iron_ingot", MC + "glass"], "digital_mining_frame", 4)
-shapeless("digital_mining_panel", [MC + "glass", MC + "glass", MC + "copper_ingot", MC + "redstone"], "digital_mining_panel", 4)
-shaped("digital_mining_port", ["GCG", "CRC", "GCG"], {"G": MC + "gold_ingot", "C": MC + "copper_ingot", "R": MC + "redstone_block"}, "digital_mining_port")
-# 精密制造台（核心 + 信号灯塔 + 铭牌 + 装载窗 + 门板 ×4 + 检修板 ×8 + 能源接口 + 底座 ×7）
+# 精密制造台（单物品）
 shaped("precision_fab_controller", ["ICI", "GRG", "ICI"], {"I": MC + "iron_ingot", "C": NS + ":electronic_component", "G": MC + "glass", "R": MC + "redstone_block"}, "precision_fab_controller")
-shapeless("precision_fab_signal", [MC + "iron_ingot", MC + "glass", MC + "redstone", MC + "redstone"], "precision_fab_signal")
-shapeless("precision_fab_brand", [MC + "iron_ingot", MC + "copper_ingot", MC + "glass"], "precision_fab_brand")
-shapeless("precision_fab_window", [MC + "glass", MC + "glass", MC + "iron_ingot", NS + ":electronic_component"], "precision_fab_window")
-shapeless("precision_fab_panel", [MC + "iron_ingot", MC + "glass"], "precision_fab_panel", 2)
-shapeless("precision_fab_service", [MC + "iron_ingot", MC + "iron_ingot", MC + "iron_ingot", MC + "glass"], "precision_fab_service", 4)
-shaped("precision_fab_port", ["ICI", "CRC", "ICI"], {"I": MC + "iron_ingot", "C": MC + "copper_ingot", "R": MC + "redstone_block"}, "precision_fab_port")
-shapeless("precision_fab_base", [MC + "iron_ingot", MC + "stone", MC + "stone"], "precision_fab_base", 2)
 
 # 熔炉
 smelt("iron_ingot", "iron_dust", MC + "iron_ingot", 0.1)
@@ -166,10 +156,8 @@ BLOCKS_ALL = [
     "electric_lamp", "chemical_bomb", "c4_bomb", "creative_energy",
     # v1.1
     "transformer", "hv_transformer", "ehv_transformer", "pump", "fuel_generator", "farm_core", "farm_frame",
-    # v1.2 数字采矿机 + v1.3 精密制造台
-    "digital_mining_machine", "digital_mining_port", "digital_mining_panel", "digital_mining_frame",
-    "precision_fab_controller", "precision_fab_signal", "precision_fab_brand", "precision_fab_window",
-    "precision_fab_panel", "precision_fab_service", "precision_fab_port", "precision_fab_base",
+    # v1.2 数字采矿机 + v1.3 精密制造台（单方块机器）
+    "digital_mining_machine", "precision_fab_controller",
 ]
 ORES = ["sulfur_ore", "nitrate_ore", "tungsten_ore"]
 for b in BLOCKS_ALL:

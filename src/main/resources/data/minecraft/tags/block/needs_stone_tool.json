@@ -29,17 +29,7 @@
     "industry:farm_core",
     "industry:farm_frame",
     "industry:digital_mining_machine",
-    "industry:digital_mining_port",
-    "industry:digital_mining_panel",
-    "industry:digital_mining_frame",
     "industry:precision_fab_controller",
-    "industry:precision_fab_signal",
-    "industry:precision_fab_brand",
-    "industry:precision_fab_window",
-    "industry:precision_fab_panel",
-    "industry:precision_fab_service",
-    "industry:precision_fab_port",
-    "industry:precision_fab_base",
     "industry:sulfur_ore",
     "industry:nitrate_ore"
   ]

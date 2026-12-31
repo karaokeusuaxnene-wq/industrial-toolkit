@@ -7,11 +7,12 @@ import com.toolkit.industry.IndustryConfig;
 import com.toolkit.industry.ModBlockEntities;
 import com.toolkit.industry.ModBlocks;
 import com.toolkit.industry.ModItems;
+import com.toolkit.industry.energy.EnergyEndpoint;
+import com.toolkit.industry.energy.EnergyNetwork;
 import com.toolkit.industry.energy.ItemPort;
 import com.toolkit.industry.menu.PrecisionFabMenu;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -28,8 +29,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -40,7 +39,7 @@ import net.minecraft.world.level.storage.ValueOutput;
  * 4 个输入槽（左侧 2×2）+ 3 个输出槽（右侧一排）；耗电 10 W，缓存 4000 EU；仅通过 precision_fab_port 正面接电。
  * 配方：电子元件 ×1 + 金锭 ×1 → 处理器 ×1（100 tick / 800 EU）。
  */
-public class PrecisionFabBlockEntity extends BlockEntity implements Container, MenuProvider, ContainerData, ItemPort {
+public class PrecisionFabBlockEntity extends BlockEntity implements Container, MenuProvider, ContainerData, ItemPort, EnergyEndpoint {
     public static final int SLOT_IN_START = 0;
     public static final int IN_COUNT = 4;
     public static final int SLOT_OUT_START = 4;
@@ -91,64 +90,31 @@ public class PrecisionFabBlockEntity extends BlockEntity implements Container, M
     public int progress;
     public int currentRecipe = -1;
     public int status = STATUS_IDLE;
-    public boolean structureOk = false;
 
     public PrecisionFabBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.PRECISION_FAB_CONTROLLER.get(), pos, state);
     }
 
-    // ---------------- 结构校验 ----------------
+    // ---------------- EnergyEndpoint（单方块：任意面贴电线/蓄电器/发电机都可供电） ----------------
 
-    /** 以核心（facing 朝外）为基准核对 24 格的方块与各自朝向。 */
-    public static boolean structureValid(Level level, BlockPos corePos, BlockState coreState) {
-        if (!(coreState.getBlock() instanceof PrecisionFabControllerBlock)) return false;
-        Direction facing = coreState.getValue(HorizontalDirectionalBlock.FACING);
-        Direction right = facing.getCounterClockWise();
-        for (int dy = -1; dy <= 1; dy++) {
-            for (int dz = 0; dz >= -1; dz--) {
-                for (int dx = 0; dx <= 3; dx++) {
-                    BlockPos p = corePos.offset(right.getStepX() * dx + facing.getStepX() * dz, dy, right.getStepZ() * dx + facing.getStepZ() * dz);
-                    BlockState st = level.getBlockState(p);
-                    Block expected = expectedBlock(dy, dx, dz);
-                    if (st.getBlock() != expected) return false;
-                    if (!(st.getBlock() instanceof HorizontalDirectionalBlock)) return false;
-                    Direction expectFacing = dz == 0 ? facing : facing.getOpposite();
-                    if (st.getValue(HorizontalDirectionalBlock.FACING) != expectFacing) return false;
-                }
-            }
-        }
-        return true;
+    @Override
+    public long getEnergyStored() {
+        return energy;
     }
 
-    private static Block expectedBlock(int dy, int dx, int dz) {
-        if (dy == 1) {
-            if (dz == 0) {
-                if (dx == 0) return ModBlocks.PRECISION_FAB_SIGNAL.get();
-                if (dx == 1) return ModBlocks.PRECISION_FAB_BRAND.get();
-                return ModBlocks.PRECISION_FAB_PANEL.get();
-            }
-            return ModBlocks.PRECISION_FAB_SERVICE.get();
-        } else if (dy == 0) {
-            if (dz == 0) {
-                if (dx == 0) return ModBlocks.PRECISION_FAB_CONTROLLER.get();
-                if (dx == 1) return ModBlocks.PRECISION_FAB_WINDOW.get();
-                return ModBlocks.PRECISION_FAB_PANEL.get();
-            }
-            return ModBlocks.PRECISION_FAB_SERVICE.get();
-        } else {
-            if (dz == -1 && dx == 1) return ModBlocks.PRECISION_FAB_PORT.get();
-            return ModBlocks.PRECISION_FAB_BASE.get();
-        }
+    @Override
+    public long getMaxEnergyStored() {
+        return IndustryConfig.PRECISION_BUFFER.get();
     }
 
-    // ---------------- 能量（由 port 代理） ----------------
-
-    public long requestEnergy() {
+    @Override
+    public long getPullRequest() {
         int cap = IndustryConfig.PRECISION_BUFFER.get();
         return Math.max(0, Math.min(IndustryConfig.PRECISION_POWER.get(), cap - energy));
     }
 
-    public long acceptEnergyFromPort(long amount) {
+    @Override
+    public long acceptEnergy(long amount) {
         int cap = IndustryConfig.PRECISION_BUFFER.get();
         long got = Math.min(Math.max(0, amount), Math.max(0, cap - energy));
         if (got > 0) {
@@ -163,21 +129,15 @@ public class PrecisionFabBlockEntity extends BlockEntity implements Container, M
     public static void serverTick(Level level, BlockPos pos, BlockState state, PrecisionFabBlockEntity be) {
         if (!(level instanceof ServerLevel sl)) return;
         boolean dirty = false;
-        if (!structureValid(sl, pos, state)) {
-            if (be.structureOk) {
-                be.structureOk = false;
+        // 直接贴着蓄电器的情形：自己从相邻蓄电器取电（电线/发电机接入走 EnergyEndpoint）
+        int cap0 = IndustryConfig.PRECISION_BUFFER.get();
+        long room = Math.min(IndustryConfig.PRECISION_POWER.get(), Math.max(0, (long) cap0 - be.energy));
+        if (room > 0) {
+            long pulled = EnergyNetwork.pullFromStorages(level, pos, room);
+            if (pulled > 0) {
+                be.energy += (int) Math.min(pulled, room);
                 dirty = true;
             }
-            if (be.status != STATUS_STRUCTURE) {
-                be.status = STATUS_STRUCTURE;
-                dirty = true;
-            }
-            if (dirty) be.setChanged();
-            return;
-        }
-        if (!be.structureOk) {
-            be.structureOk = true;
-            dirty = true;
         }
         if (be.currentRecipe >= 0 && be.currentRecipe < recipes().size()) {
             FabRecipe r = recipes().get(be.currentRecipe);
