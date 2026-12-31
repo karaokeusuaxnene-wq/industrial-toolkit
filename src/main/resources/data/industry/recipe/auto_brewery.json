@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:gold_ingot",
+    "B": "minecraft:brewing_stand",
+    "R": "minecraft:redstone",
+    "D": "minecraft:diamond"
+  },
+  "pattern": [
+    "IGI",
+    "GBG",
+    "RDR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "industry:auto_brewery"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "industry:block/electric_lamp"
+    },
+    "lit=true": {
+      "model": "industry:block/electric_lamp_on"
+    }
+  }
+}

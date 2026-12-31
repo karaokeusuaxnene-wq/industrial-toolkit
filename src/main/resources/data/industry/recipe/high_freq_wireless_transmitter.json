@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "industry:advanced_wireless_transmitter",
+    "minecraft:diamond",
+    "minecraft:diamond",
+    "industry:plastic",
+    "industry:plastic",
+    "industry:steel_ingot",
+    "industry:steel_ingot"
+  ],
+  "result": {
+    "count": 1,
+    "id": "industry:high_freq_wireless_transmitter"
+  }
+}

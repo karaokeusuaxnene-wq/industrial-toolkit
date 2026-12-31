@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "R": "minecraft:redstone",
+    "B": "minecraft:redstone_block"
+  },
+  "pattern": [
+    "IRI",
+    "RBR",
+    "IRI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "industry:energy_storage"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "industry:block/heat_engine_unit"
+    }
+  }
+}

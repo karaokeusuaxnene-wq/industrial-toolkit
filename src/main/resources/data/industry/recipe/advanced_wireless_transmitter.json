@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "industry:basic_wireless_transmitter",
+    "minecraft:gold_ingot",
+    "minecraft:gold_ingot",
+    "minecraft:redstone_block"
+  ],
+  "result": {
+    "count": 1,
+    "id": "industry:advanced_wireless_transmitter"
+  }
+}

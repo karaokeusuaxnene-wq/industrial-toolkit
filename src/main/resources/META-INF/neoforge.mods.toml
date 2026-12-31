@@ -1,0 +1,26 @@
+modLoader = "javafml"
+loaderVersion = "*"
+license = "MIT"
+
+[[mods]]
+modId = "industry"
+version = "1.0.0"
+displayName = "工业动力 (Industrial Toolkit)"
+authors = "ToolKit"
+description = '''
+能源、采矿、物流、化工与动力铁船。
+'''
+
+[[dependencies.industry]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.11.0,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.industry]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.11]"
+ordering = "NONE"
+side = "BOTH"

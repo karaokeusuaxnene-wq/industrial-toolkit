@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "industry:block/c4_bomb_top",
+    "side": "industry:block/c4_bomb_side",
+    "bottom": "industry:block/c4_bomb_bottom"
+  }
+}

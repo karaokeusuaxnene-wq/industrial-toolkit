@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "industry:chemical_gunpowder",
+    "P": "minecraft:sand"
+  },
+  "pattern": [
+    "GPG",
+    "PGP",
+    "GPG"
+  ],
+  "result": {
+    "count": 1,
+    "id": "industry:chemical_bomb"
+  }
+}

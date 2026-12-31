@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "industry:block/hv_transformer",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "industry:block/hv_transformer"
+    },
+    "facing=south": {
+      "model": "industry:block/hv_transformer",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "industry:block/hv_transformer",
+      "y": 270
+    }
+  }
+}

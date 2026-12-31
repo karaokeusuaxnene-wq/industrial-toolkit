@@ -1,0 +1,8 @@
+build/
+tools/_ref/
+*.log
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db

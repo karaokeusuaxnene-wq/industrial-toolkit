@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "industry:plastic_explosive",
+    "minecraft:redstone",
+    "minecraft:paper"
+  ],
+  "result": {
+    "count": 1,
+    "id": "industry:c4_bomb"
+  }
+}

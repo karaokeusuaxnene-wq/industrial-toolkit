@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "industry:item/heat_engine_unit"
+  }
+}

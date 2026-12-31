@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "industry:advanced_energy_storage",
+    "industry:advanced_energy_storage",
+    "industry:steel_ingot",
+    "industry:steel_ingot",
+    "industry:steel_ingot",
+    "industry:steel_ingot",
+    "industry:plastic",
+    "industry:plastic",
+    "minecraft:diamond"
+  ],
+  "result": {
+    "count": 1,
+    "id": "industry:super_energy_storage"
+  }
+}

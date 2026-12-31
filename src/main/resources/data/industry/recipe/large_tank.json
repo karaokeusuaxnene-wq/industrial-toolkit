@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "industry:medium_tank",
+    "industry:steel_ingot",
+    "industry:steel_ingot",
+    "industry:steel_ingot",
+    "industry:steel_ingot",
+    "industry:plastic",
+    "industry:plastic",
+    "industry:plastic"
+  ],
+  "result": {
+    "count": 1,
+    "id": "industry:large_tank"
+  }
+}

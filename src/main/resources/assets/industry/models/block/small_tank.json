@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "industry:block/small_tank_top",
+    "side": "industry:block/small_tank_side",
+    "bottom": "industry:block/small_tank_bottom"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "industry:transformer",
+    "industry:steel_ingot",
+    "industry:steel_ingot",
+    "industry:plastic",
+    "industry:plastic",
+    "industry:gold_wire",
+    "industry:gold_wire"
+  ],
+  "result": {
+    "count": 1,
+    "id": "industry:hv_transformer"
+  }
+}

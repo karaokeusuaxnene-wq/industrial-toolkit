@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "industry:waste_ore",
+    "industry:waste_ore",
+    "industry:waste_ore",
+    "industry:waste_ore",
+    "industry:iron_dust"
+  ],
+  "result": {
+    "count": 2,
+    "id": "industry:low_purity_iron_ore"
+  }
+}

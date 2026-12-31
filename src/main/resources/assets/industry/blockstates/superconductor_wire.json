@@ -1,0 +1,135 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "industry:block/superconductor_wire_core"
+      }
+    },
+    {
+      "when": {
+        "up": "wire"
+      },
+      "apply": {
+        "model": "industry:block/superconductor_wire_arm_up"
+      }
+    },
+    {
+      "when": {
+        "up": "machine"
+      },
+      "apply": [
+        {
+          "model": "industry:block/superconductor_wire_arm_up"
+        },
+        {
+          "model": "industry:block/wire_plug_up"
+        }
+      ]
+    },
+    {
+      "when": {
+        "down": "wire"
+      },
+      "apply": {
+        "model": "industry:block/superconductor_wire_arm_down"
+      }
+    },
+    {
+      "when": {
+        "down": "machine"
+      },
+      "apply": [
+        {
+          "model": "industry:block/superconductor_wire_arm_down"
+        },
+        {
+          "model": "industry:block/wire_plug_down"
+        }
+      ]
+    },
+    {
+      "when": {
+        "north": "wire"
+      },
+      "apply": {
+        "model": "industry:block/superconductor_wire_arm_north"
+      }
+    },
+    {
+      "when": {
+        "north": "machine"
+      },
+      "apply": [
+        {
+          "model": "industry:block/superconductor_wire_arm_north"
+        },
+        {
+          "model": "industry:block/wire_plug_north"
+        }
+      ]
+    },
+    {
+      "when": {
+        "south": "wire"
+      },
+      "apply": {
+        "model": "industry:block/superconductor_wire_arm_south"
+      }
+    },
+    {
+      "when": {
+        "south": "machine"
+      },
+      "apply": [
+        {
+          "model": "industry:block/superconductor_wire_arm_south"
+        },
+        {
+          "model": "industry:block/wire_plug_south"
+        }
+      ]
+    },
+    {
+      "when": {
+        "east": "wire"
+      },
+      "apply": {
+        "model": "industry:block/superconductor_wire_arm_east"
+      }
+    },
+    {
+      "when": {
+        "east": "machine"
+      },
+      "apply": [
+        {
+          "model": "industry:block/superconductor_wire_arm_east"
+        },
+        {
+          "model": "industry:block/wire_plug_east"
+        }
+      ]
+    },
+    {
+      "when": {
+        "west": "wire"
+      },
+      "apply": {
+        "model": "industry:block/superconductor_wire_arm_west"
+      }
+    },
+    {
+      "when": {
+        "west": "machine"
+      },
+      "apply": [
+        {
+          "model": "industry:block/superconductor_wire_arm_west"
+        },
+        {
+          "model": "industry:block/wire_plug_west"
+        }
+      ]
+    }
+  ]
+}

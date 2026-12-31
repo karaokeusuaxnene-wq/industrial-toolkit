@@ -1,0 +1,58 @@
+{
+  "textures": {
+    "0": "industry:block/low_resistance_wire",
+    "particle": "industry:block/low_resistance_wire"
+  },
+  "elements": [
+    {
+      "from": [
+        9,
+        7,
+        7
+      ],
+      "to": [
+        16,
+        9,
+        9
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            5,
+            16,
+            11
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            0,
+            5,
+            16,
+            11
+          ],
+          "texture": "#0"
+        },
+        "north": {
+          "uv": [
+            0,
+            5,
+            16,
+            11
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            0,
+            5,
+            16,
+            11
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

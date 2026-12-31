@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "industry:tungsten_drill",
+    "industry:tungsten_steel_ingot",
+    "industry:tungsten_steel_ingot",
+    "industry:superconductor_wire",
+    "industry:superconductor_wire",
+    "industry:plastic",
+    "industry:plastic"
+  ],
+  "result": {
+    "count": 1,
+    "id": "industry:superconductor_drill"
+  }
+}

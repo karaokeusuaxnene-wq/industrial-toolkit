@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "industry:steel_drill",
+    "industry:tungsten_steel_ingot",
+    "industry:tungsten_steel_ingot",
+    "industry:tungsten_steel_ingot"
+  ],
+  "result": {
+    "count": 1,
+    "id": "industry:tungsten_drill"
+  }
+}

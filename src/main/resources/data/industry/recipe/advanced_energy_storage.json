@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "industry:energy_storage",
+    "minecraft:gold_block",
+    "minecraft:gold_block",
+    "minecraft:redstone_block",
+    "minecraft:redstone_block"
+  ],
+  "result": {
+    "count": 1,
+    "id": "industry:advanced_energy_storage"
+  }
+}

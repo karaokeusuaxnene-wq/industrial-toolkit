@@ -1,0 +1,10 @@
+{
+  "values": {
+    "industry:carbon_dust": {
+      "burn_time": 1280
+    },
+    "industry:alkane_fuel": {
+      "burn_time": 6400
+    }
+  }
+}

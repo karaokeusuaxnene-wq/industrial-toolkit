@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "industry:slag",
+    "industry:slag",
+    "industry:slag",
+    "industry:slag",
+    "industry:slag",
+    "industry:slag",
+    "industry:slag",
+    "industry:slag",
+    "industry:slag"
+  ],
+  "result": {
+    "count": 1,
+    "id": "industry:waste_ore"
+  }
+}
