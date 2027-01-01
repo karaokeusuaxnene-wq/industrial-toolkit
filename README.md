@@ -318,3 +318,13 @@ Minecraft 1.21.11（NeoForge 21.11.48）科技模组（modid `industry`）：能
   页面内容（中英双语，语言键 `guide.industry.pN.title/body`，`\n` 分段自动折行）：1 能量与发电；2 电线/变压器/蓄电器/无线传能；3 大型内燃机（含下方新规则）；4 采矿与加工链；5 数字采矿机与爆破；6 物流管道三级与三色环/配置界面；7 流体/农业/其它设备；8 工具与常见问题排查。
 - **大型内燃机新规则**（`PowerOutputBlockEntity.validate`）：BFS 校验时记录热机单元的最低 Y，若存在单元 Y < 进料口 Y（热机单元低于进料口）→ 结构无效（`valid=false`），与用户描述的特性一致；`message.industry.engine_invalid` 提示补上该条件。
 - 资源：`tools/gen_guide_assets.py` 生成 `textures/item/guide_book.png`、`models/item/guide_book.json`、`items/guide_book.json`。
+
+---
+
+## 十四、修复：矿物与石油湖完全不生成（biome_modifier 数据路径错误）
+
+- 现象：用户新建世界跑图，解析 4992 个已生成区块（`saves/新的世界 (1)/region`）统计方块调色板：原版铁/煤/钻石矿均有，但 `industry:sulfur_ore` / `nitrate_ore` / `tungsten_ore` / `crude_oil` 全部为 0。
+- 根因：`tools/gen_data.py` 把 4 个 biome modifier 写到了 `data/neoforge/biome_modifier/*.json`。资源路径的命名空间是 `data/` 后第一段；写到 `data/neoforge/...` 后资源 ID 是 `neoforge:biome_modifier/xxx.json`，而数据包注册表目录前缀是 `neoforge/biome_modifier`（来自注册表键 `neoforge:biome_modifier`），loader 按 path 前缀匹配不到 → 4 个 modifier 全部没有加载，configured/placed feature 本身正确但没被注入生物群系。
+- 修复：改写为 `data/industry/neoforge/biome_modifier/*.json`（与 integrateddynamics 等模组的正确写法一致），删除旧 `data/neoforge/biome_modifier/`。
+- 影响：旧世界已生成的区块不会补矿；装新 jar 后**新生成区块**（或新建世界）才有硫/硝/钨矿与石油湖。
+- 已重新编译并部署（677,531 字节）；`data/neoforge/data_maps/item/furnace_fuels.json` 经对照 other mods 确认路径正确，无需改动。

@@ -244,7 +244,7 @@ wjson(os.path.join(DATA, NS, "worldgen", "placed_feature", "oil_lake.json"), {
         {"type": "minecraft:height_range", "height": {"type": "minecraft:uniform", "min_inclusive": {"absolute": -40}, "max_inclusive": {"absolute": 20}}},
     ],
 })
-wjson(os.path.join(DATA, "neoforge", "biome_modifier", "oil_lake.json"), {
+wjson(os.path.join(DATA, NS, "neoforge", "biome_modifier", "oil_lake.json"), {
     "type": "neoforge:add_features",
     "biomes": "#minecraft:is_overworld",
     "features": "industry:oil_lake",
@@ -271,7 +271,7 @@ def ore_feature(name, size, ymin, ymax, count, stone_target, deepslate_target):
             {"type": "minecraft:biome"},
         ],
     })
-    wjson(os.path.join(DATA, "neoforge", "biome_modifier", name + ".json"), {
+    wjson(os.path.join(DATA, NS, "neoforge", "biome_modifier", name + ".json"), {
         "type": "neoforge:add_features",
         "biomes": "#minecraft:is_overworld",
         "features": NS + ":" + name,
